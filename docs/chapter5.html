@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 - Model Checking and Concurvity | Generalized Additive Models in Python</title>
+<meta name="description" content="A GAM is only as good as its assumptions. Here you will run model diagnostics, find and fix smooths with too few basis functions, and detect concurvity, the non-linear cousin of collinearity, between variables.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono:500|IBM+Plex+Sans:700|Lato:400,400i,700,700i&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<a class="logo-small" href="./" title="Back to the course overview"><svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+<main class="content">
+<header class="header"><h1 class="title">5 - Model Checking and Concurvity</h1><div class="chapter-desc-top"><p>A GAM is only as good as its assumptions. Here you will run model diagnostics, find and fix smooths with too few basis functions, and detect concurvity, the non-linear cousin of collinearity, between variables.</p></div></header>
+<div class="chapter" data-chapter="5">
+<section class="exercise wide" id="1" data-key="c5-e1">
+<h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Model checking with gam_check()</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Model checking with gam_check()</h1></div><aside class="notes"><p>In this lesson we learn how to check that our models are well fitted. GAMs can fit complex patterns, but there are pitfalls we should look out for, so we check our models before trusting them.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Has the model converged?</h1>
+<pre><code class="language-python">mod = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4)
+                + s(2, n_splines=4) + s(3, n_splines=4)).gridsearch(X, y)
+gam_check(mod, X, y)
+</code></pre>
+<pre class="out"><code>Model fitted by penalized iteratively re-weighted least squares (pyGAM).
+Effective degrees of freedom: 12.68   Pseudo R-squared: 0.816
+</code></pre></div><aside class="notes"><p>pyGAM fits models by an iterative algorithm. It warns you if the algorithm did not converge, which can happen when a model has too many parameters for the data. The course helper gam_check prints a short summary, then a table and four plots to help you spot problems.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Basis checking</h1>
+<pre class="out"><code>       k'    edf  k-index  p-value
+term
+s(x0)   4   3.92     1.00    0.465
+s(x1)   4   2.92     0.98    0.290
+s(x2)   4   2.93     0.18    0.000
+s(x3)   4   2.91     0.93    0.060
+</code></pre></div><aside class="notes"><p>The table tests whether each smooth has enough basis functions to capture the pattern in the data. k' is the number of basis functions, and edf the effective degrees of freedom. The k-index compares the residuals of neighbouring points along each variable. If residuals still contain a pattern, neighbours look alike, the k-index falls below 1 and the p-value is small. Here the smooth of x2 has a k-index of 0.18 and a p-value of zero: it needs more basis functions. Like in mgcv, this test is approximate, and borderline values, like x3 here, deserve a look but not panic.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Residual plots</h1>
+<p><img alt="Four residual plots" src="assets/images/gamcheck.png" /></p></div><aside class="notes"><p>gam_check also draws four plots. The Q-Q plot compares residuals to a normal distribution: points should lie close to the line. The histogram of residuals should look roughly bell-shaped. Residuals against the linear predictor should be an even cloud around zero. And the response against fitted values should follow a straight line. Here there are clear problems: the Q-Q plot bends away from the line, and the residuals show patterns.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Fixing the problem</h1>
+<pre><code class="language-python">mod2 = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4)
+                 + s(2, n_splines=12) + s(3, n_splines=4)).gridsearch(X, y)
+gam_check(mod2, X, y)
+</code></pre>
+<p><img alt="Residual plots after the fix" src="assets/images/gamcheck2.png" /></p></div><aside class="notes"><p>After increasing the number of basis functions for x2, the residual plots look much better: the Q-Q plot follows the line, the histogram is bell-shaped, and the residual cloud is even.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 5</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="2" data-key="c5-e2">
+<h2 class="ex-title"><span class="ex-id">2</span><span class="ex-title-text">Reading model diagnostics</span></h2>
+<div class="ex-content">
+<p><code>gam_check()</code> (from the course's <code>gamtools</code> module, modelled on R's <code>gam.check()</code>) prints a table that helps you test whether each smooth has enough basis functions, and draws four residual plots.</p>
+<p>Here you'll run it on a model fitted to simulated data, <code>gam_sim()</code>, where <code>y</code> is the sum of a sine wave of <code>x0</code>, an exponential curve of <code>x1</code>, a wiggly double hump of <code>x2</code>, and no effect of <code>x3</code>. Each smooth was given only 4 basis functions.</p>
+<p><strong>Instructions</strong>
+- Run <code>gam_check()</code> on the model <code>mod</code>.
+- Examine the table and the plots, then answer the question.</p>
+<div class="codeblock" data-id="05_02">
+<script type="text/plain" class="src">from pygam import LinearGAM, s
+from gamtools import gam_sim, gam_check
+
+dat = gam_sim(n=600, scale=0.6, seed=0)
+X = dat[["x0", "x1", "x2", "x3"]]
+y = dat["y"]
+
+# Fit the model with 4 basis functions per smooth
+mod = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4) +
+                s(2, n_splines=4) + s(3, n_splines=4)).gridsearch(X, y, progress=False)
+
+# Run the check function
+___(mod, X, y)
+</script>
+<script type="text/plain" class="solution">from pygam import LinearGAM, s
+from gamtools import gam_sim, gam_check
+
+dat = gam_sim(n=600, scale=0.6, seed=0)
+X = dat[["x0", "x1", "x2", "x3"]]
+y = dat["y"]
+
+# Fit the model with 4 basis functions per smooth
+mod = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4) +
+                s(2, n_splines=4) + s(3, n_splines=4)).gridsearch(X, y, progress=False)
+
+# Run the check function
+gam_check(mod, X, y)
+</script>
+<script type="text/plain" class="test">check("gam_check(mod" in __code__.replace(" ", ""), "Run `gam_check(mod, X, y)`.")
+__success__ = "Good! Now read the k-index and p-value columns."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>Call the function with the model, the predictors and the response: <code>gam_check(mod, X, y)</code>.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Which smooth clearly needs more basis functions?</p>
+<div class="choice" data-q="q5-2-1">
+<div class="option"><input type="radio" name="q5-2-1" id="q5-2-1-0" value="0"><label for="q5-2-1-0">s(x0)</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Its k-index is about 1 and its p-value is high: no sign of a problem.</div></div>
+<div class="option"><input type="radio" name="q5-2-1" id="q5-2-1-1" value="1"><label for="q5-2-1-1">s(x1)</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Its k-index is close to 1 with a high p-value.</div></div>
+<div class="option"><input type="radio" name="q5-2-1" id="q5-2-1-2" value="2" data-correct="1"><label for="q5-2-1-2">s(x2)</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. Its k-index is far below 1 and its p-value is about 0: the residuals still contain a pattern along <code>x2</code>. Also, its edf equals k', so the smooth uses every basis function it has.</div></div>
+<div class="option"><input type="radio" name="q5-2-1" id="q5-2-1-3" value="3"><label for="q5-2-1-3">s(x3)</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Its p-value is borderline, but x3 has no real effect at all. The clear problem is elsewhere.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="3" data-key="c5-e3">
+<h2 class="ex-title"><span class="ex-id">3</span><span class="ex-title-text">Fixing problems with model diagnostics</span></h2>
+<div class="ex-content">
+<p>You can often fix a smooth with too few basis functions by simply giving it more. Let's do that for <code>x2</code>.</p>
+<p><strong>Instructions</strong>
+- Refit the model, giving the smooth of <code>x2</code> (column 2) 12 basis functions, and keep 4 for the others.
+- Run <code>gam_check()</code> on the new model.</p>
+<div class="codeblock" data-id="05_03">
+<script type="text/plain" class="src">from pygam import LinearGAM, s
+from gamtools import gam_sim, gam_check
+
+dat = gam_sim(n=600, scale=0.6, seed=0)
+X = dat[["x0", "x1", "x2", "x3"]]
+y = dat["y"]
+
+# Refit, giving the smooth of x2 12 basis functions
+mod2 = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4) +
+                 s(2, n_splines=___) + s(3, n_splines=4)).gridsearch(X, y, progress=False)
+
+# Check the new model
+gam_check(___, X, y)
+</script>
+<script type="text/plain" class="solution">from pygam import LinearGAM, s
+from gamtools import gam_sim, gam_check
+
+dat = gam_sim(n=600, scale=0.6, seed=0)
+X = dat[["x0", "x1", "x2", "x3"]]
+y = dat["y"]
+
+# Refit, giving the smooth of x2 12 basis functions
+mod2 = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4) +
+                 s(2, n_splines=12) + s(3, n_splines=4)).gridsearch(X, y, progress=False)
+
+# Check the new model
+gam_check(mod2, X, y)
+</script>
+<script type="text/plain" class="test">check([t.n_coefs for t in mod2.terms if not t.isintercept] == [4, 4, 12, 4], "`mod2` should have 12 basis functions for x2 (column 2) and 4 for the others.")
+check("gam_check(mod2" in __code__.replace(" ", ""), "Run `gam_check(mod2, X, y)`.")
+__success__ = "Fixed! The smooth of x2 now captures the double hump."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>Only change the third term: <code>s(2, n_splines=12)</code>.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>What changed after the refit?</p>
+<div class="choice" data-q="q5-3-1">
+<div class="option"><input type="radio" name="q5-3-1" id="q5-3-1-0" value="0"><label for="q5-3-1-0">Nothing: the k-index of s(x2) is still very low</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look again at the new table: the k-index is now about 1.</div></div>
+<div class="option"><input type="radio" name="q5-3-1" id="q5-3-1-1" value="1" data-correct="1"><label for="q5-3-1-1">The k-index of s(x2) is close to 1 and the residual plots look much better</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes! The smooth now has enough flexibility. The residuals are smaller and more normal, and the pseudo R-squared jumped from about 0.82 to 0.97.</div></div>
+<div class="option"><input type="radio" name="q5-3-1" id="q5-3-1-2" value="2"><label for="q5-3-1-2">All smooths now have 12 basis functions</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> We only changed the smooth of x2.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise wide" id="4" data-key="c5-e4">
+<h2 class="ex-title"><span class="ex-id">4</span><span class="ex-title-text">Checking concurvity</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Checking concurvity</h1></div><aside class="notes"><p>Another problem with GAMs is concurvity. Let's learn what it is and how to check for it.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Collinearity and concurvity</h1>
+<p><img alt="Collinear and concurve variables" src="assets/images/collinear.png" /></p></div><aside class="notes"><p>You may know collinearity from linear models: when two predictors are strongly correlated, as on the left, it is hard for the model to tell their effects apart. Their estimates become unstable, with large confidence intervals. In GAMs, a variable can also be a non-linear function of another, like the curve on the right. Even if they are not correlated in the linear sense, a smooth of one can mimic a smooth of the other. This is concurvity.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Concurvity in the car data</h1>
+<p><img alt="Weight against length of cars" src="assets/images/concurv-demo.png" /></p></div><aside class="notes"><p>Concurvity is common in real data. In the car data, weight closely follows a smooth function of length. When both are in a model as smooths, the model has trouble deciding which one is responsible for an effect. This can produce wild, poorly estimated smooths with huge confidence intervals.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Measuring concurvity</h1>
+<pre><code class="language-python">concurvity(mod, X, full=True)
+</code></pre>
+<pre class="out"><code>s(length)    0.911
+s(width)     0.886
+s(height)    0.690
+s(weight)    0.930
+Name: concurvity, dtype: float64
+</code></pre></div><aside class="notes"><p>The course helper concurvity, a simplified version of mgcv's, measures for each smooth how well it can be reproduced by the basis functions of all the other smooths, from 0 to 1. With full=True you get one value per term. Values above about 0.8 deserve attention: the term is largely redundant with the others.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Pairwise concurvity</h1>
+<pre><code class="language-python">concurvity(mod, X, full=False)
+</code></pre>
+<pre class="out"><code>           s(length)  s(width)  s(height)  s(weight)
+s(length)      1.000     0.662      0.402      0.696
+s(width)       0.718     1.000      0.430      0.690
+s(height)      0.410     0.446      1.000      0.317
+s(weight)      0.836     0.793      0.471      1.000
+</code></pre></div><aside class="notes"><p>With full=False you get a matrix comparing each pair of terms: row a, column b tells how much of term a can be explained by term b. This tells you which variables are tangled together. Here, weight is strongly explained by length and width. When concurvity is high, consider dropping or combining variables, and interpret the individual smooths with care.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 5</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="5" data-key="c5-e5">
+<h2 class="ex-title"><span class="ex-id">5</span><span class="ex-title-text">Examining overall concurvity in auto data</span></h2>
+<div class="ex-content">
+<p>Let's look at concurvity in a model of highway fuel efficiency with smooths of the size of the car: <code>length</code>, <code>width</code>, <code>height</code> and <code>weight</code>.</p>
+<p><code>concurvity()</code> from <code>gamtools</code> is a simplified version of R's <code>concurvity()</code>: for each smooth, it measures (from 0 to 1) how well the other smooths' basis functions can reproduce it.</p>
+<p><strong>Instructions</strong>
+- Fit the model.
+- Inspect the overall concurvity of each term with <code>concurvity(mod, X, full=True)</code>.</p>
+<div class="codeblock" data-id="05_05">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import concurvity
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["length", "width", "height", "weight"]]
+y = mpg["hw_mpg"]
+
+# Fit the model
+mod = LinearGAM(s(0) + s(1) + s(2) + s(3)).gridsearch(X, y, progress=False)
+
+# Check overall concurvity
+concurvity(mod, X, full=___)
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import concurvity
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["length", "width", "height", "weight"]]
+y = mpg["hw_mpg"]
+
+# Fit the model
+mod = LinearGAM(s(0) + s(1) + s(2) + s(3)).gridsearch(X, y, progress=False)
+
+# Check overall concurvity
+concurvity(mod, X, full=True)
+</script>
+<script type="text/plain" class="test">check("full=True" in __code__.replace(" ", ""), "Use `full=True`.")
+__success__ = "Good! Weight is the most redundant with the other size variables."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p><code>full=True</code> gives one value per term, comparing it to all other terms together.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Which smooth has the highest overall concurvity?</p>
+<div class="choice" data-q="q5-5-1">
+<div class="option"><input type="radio" name="q5-5-1" id="q5-5-1-0" value="0"><label for="q5-5-1-0">s(length)</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Length is high, but one variable is even higher.</div></div>
+<div class="option"><input type="radio" name="q5-5-1" id="q5-5-1-1" value="1"><label for="q5-5-1-1">s(height)</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Height has the lowest concurvity of the four: height is fairly independent of the other variables.</div></div>
+<div class="option"><input type="radio" name="q5-5-1" id="q5-5-1-2" value="2" data-correct="1"><label for="q5-5-1-2">s(weight)</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. Weight can be almost perfectly predicted from the other dimensions of a car: heavier cars are longer and wider.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="6" data-key="c5-e6">
+<h2 class="ex-title"><span class="ex-id">6</span><span class="ex-title-text">Examining concurvity between auto variables</span></h2>
+<div class="ex-content">
+<p>Now look at concurvity between <strong>pairs</strong> of terms with <code>full=False</code>. Entry [a, b] of the matrix tells how much term a can be explained by term b.</p>
+<p><strong>Instructions</strong>
+- Inspect the pairwise concurvity of the model.</p>
+<div class="codeblock" data-id="05_06">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import concurvity
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["length", "width", "height", "weight"]]
+y = mpg["hw_mpg"]
+
+mod = LinearGAM(s(0) + s(1) + s(2) + s(3)).gridsearch(X, y, progress=False)
+
+# Check pairwise concurvity
+concurvity(mod, X, full=___)
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import concurvity
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["length", "width", "height", "weight"]]
+y = mpg["hw_mpg"]
+
+mod = LinearGAM(s(0) + s(1) + s(2) + s(3)).gridsearch(X, y, progress=False)
+
+# Check pairwise concurvity
+concurvity(mod, X, full=False)
+</script>
+<script type="text/plain" class="test">check("full=False" in __code__.replace(" ", ""), "Use `full=False`.")
+__success__ = "Well done! The matrix shows which variables are tangled together."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p><code>concurvity(mod, X, full=False)</code> returns a matrix with one row and one column per term.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Which variable is best explained by <code>length</code> alone?</p>
+<div class="choice" data-q="q5-6-1">
+<div class="option"><input type="radio" name="q5-6-1" id="q5-6-1-0" value="0"><label for="q5-6-1-0">width</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Width is related to length (about 0.72), but another variable is more so.</div></div>
+<div class="option"><input type="radio" name="q5-6-1" id="q5-6-1-1" value="1"><label for="q5-6-1-1">height</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Height is only weakly related to length.</div></div>
+<div class="option"><input type="radio" name="q5-6-1" id="q5-6-1-2" value="2" data-correct="1"><label for="q5-6-1-2">weight</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct: about 0.84 of the weight smooth is explained by the length smooth. Keeping both is fine if you know about it, but expect wider confidence intervals and be careful interpreting each effect alone.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+</div>
+<nav class="pagination"><a class="btn btn-theme" href="chapter4.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="chapter6.html">Next chapter &#8594;</a></nav>
+</main>
+<footer class="footer">
+<div class="footer-content">
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>This is a free, open source course on fitting, visualizing, understanding, and predicting from Generalized Additive Models in Python. It is a Python adaptation of <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by <a href='https://www.noamross.net/'>Noam Ross</a>, licensed under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. The structure, explanations, datasets and several figures come from his course, which itself grew out of teaching with David Miller, Gavin L. Simpson and Eric J. Pedersen, on a web framework designed by Ines Montani. The text and code were changed to use Python and pyGAM, and the material was reorganised into eight chapters.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request if you find something that could be fixed or improved.</p></section>
+<section class="footer-section"><h2 class="footer-title">About</h2><p>This Python version is maintained by <a href='https://github.com/OmarElMakkaoui'>Omar El Makkaoui</a>. Python runs in your browser through Pyodide, and models are fitted with pyGAM. A few helpers that mirror mgcv functions pyGAM lacks (plot_gam, gam_check, concurvity, vis_gam) live in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p><p><a rel='license' href='https://creativecommons.org/licenses/by/4.0/'><img alt='Creative Commons License CC BY 4.0' src='https://i.creativecommons.org/l/by/4.0/88x31.png' width='88' height='31'/></a></p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://noamross.github.io/gams-in-r-course/">Original R course by Noam Ross</a></li> <li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source Code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>

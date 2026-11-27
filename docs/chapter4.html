@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 - Interpreting and Visualizing GAMs | Generalized Additive Models in Python</title>
+<meta name="description" content="Learn to read the summary of a GAM: how wiggly each term is, which terms matter, and whether a curve beats a straight line. Then make partial effect plots that show each smooth with its uncertainty and the data behind it.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono:500|IBM+Plex+Sans:700|Lato:400,400i,700,700i&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<a class="logo-small" href="./" title="Back to the course overview"><svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+<main class="content">
+<header class="header"><h1 class="title">4 - Interpreting and Visualizing GAMs</h1><div class="chapter-desc-top"><p>Learn to read the summary of a GAM: how wiggly each term is, which terms matter, and whether a curve beats a straight line. Then make partial effect plots that show each smooth with its uncertainty and the data behind it.</p></div></header>
+<div class="chapter" data-chapter="4">
+<section class="exercise wide" id="1" data-key="c4-e1">
+<h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Interpreting GAM outputs</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Interpreting GAM outputs</h1></div><aside class="notes"><p>Now that you've learned to fit GAMs, you need to be able to interpret them. In this lesson, we'll learn how to read the output of a GAM model summary.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>GAM Summaries</h1>
+<pre><code class="language-python">X = mpg[[&quot;weight&quot;, &quot;length&quot;, &quot;price&quot;]]
+mod_city = LinearGAM(s(0) + s(1) + s(2)).gridsearch(X, mpg[&quot;city_mpg&quot;])
+mod_city.summary()
+</code></pre></div><aside class="notes"><p>Here we fit a model of city fuel efficiency with smooths of weight, length and price. Calling the summary() method on the fitted model prints a table of statistics, which we'll go through piece by piece.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Overall fit</h1>
+<pre class="out"><code>LinearGAM
+=============================================== ===========================
+Distribution:                        NormalDist Effective DoF:      10.1949
+Link Function:                     IdentityLink Log Likelihood:   -509.9515
+Number of Samples:                          195 AIC:              1042.2928
+                                                GCV:                12.7178
+                                                Pseudo R-Squared:     0.732
+</code></pre></div><aside class="notes"><p>The top of the summary describes the model. The distribution and link function tell us the type of model: a normal distribution with an identity link is a regular regression for continuous data. We have 195 observations. On the right we see the total effective degrees of freedom of the model, the AIC, the GCV score used to pick the smoothing parameter, and the pseudo R-squared: the proportion of variation explained by the model, here 73 percent.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Smooth terms</h1>
+<pre class="out"><code>Feature Function   Lambda      Rank   EDoF   P &gt; x      Sig. Code
+================== =========== ====== ====== ========== =========
+s(0)               [63.0957]   20     5.6    9.22e-09   ***
+s(1)               [63.0957]   20     3.0    3.31e-01
+s(2)               [63.0957]   20     1.5    2.76e-04   ***
+intercept                      1      0.0    1.11e-16   ***
+</code></pre></div><aside class="notes"><p>The bottom table has one row per term. Lambda is the smoothing parameter, and Rank the number of basis functions. EDoF, the effective degrees of freedom, measures the complexity of each smooth. The last two columns give an approximate test of whether each term has a significant effect.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Effective degrees of freedom</h1>
+<p><img alt="Smooths with low and high EDoF" src="assets/images/edf.png" /></p></div><aside class="notes"><p>The effective degrees of freedom of a smooth tell us how wiggly it is. In pyGAM, a smooth with about 2 effective degrees of freedom is close to a straight line, because the constant and the slope are not penalized. Higher values mean more wiggly curves. Here the weight term has more EDoF than price, and is clearly more curved.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Significance of smooth terms</h1>
+<pre class="out"><code>s(1)               [63.0957]   20     3.0    3.31e-01
+</code></pre>
+<p><img alt="A non-significant smooth" src="assets/images/signif.png" /></p></div><aside class="notes"><p>The p-value tests whether a term has any effect. A useful way to think about significance is: could a horizontal line fit inside the confidence band of the smooth? If it can, the term is not significant, as for length here. A word of warning: the pyGAM authors note that these p-values are too small when smoothing parameters are estimated, so use them as a rough guide and look at the plots too.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Significance and linearity</h1>
+<p><img alt="A significant, nearly linear smooth" src="assets/images/signif2.png" /></p></div><aside class="notes"><p>Finally, significance and linearity are different. A term can be very significant and nearly linear, or wiggly and not significant. Here, price has few effective degrees of freedom, so it's almost a straight line, but its confidence band clearly excludes a horizontal line: it is significant.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 7</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="2" data-key="c4-e2">
+<h2 class="ex-title"><span class="ex-id">2</span><span class="ex-title-text">Significance and linearity (I)</span></h2>
+<div class="ex-content">
+<p>Let's look at the summary of a model of <strong>highway</strong> fuel efficiency (<code>hw_mpg</code>) with smooths of <code>weight</code>, <code>rpm</code>, <code>price</code>, <code>comp_ratio</code> (compression ratio) and <code>width</code>.</p>
+<p><strong>Instructions</strong>
+- Fit the model with <code>gridsearch()</code>.
+- Print the model summary with <code>.summary()</code>.
+- Then answer the question below.</p>
+<div class="codeblock" data-id="04_02">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["weight", "rpm", "price", "comp_ratio", "width"]]
+y = mpg["hw_mpg"]
+
+# Fit the model
+mod_hwy = LinearGAM(s(0) + s(1) + s(2) + s(3) + s(4)).___(X, y, progress=False)
+
+# View the summary
+mod_hwy.___()
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["weight", "rpm", "price", "comp_ratio", "width"]]
+y = mpg["hw_mpg"]
+
+# Fit the model
+mod_hwy = LinearGAM(s(0) + s(1) + s(2) + s(3) + s(4)).gridsearch(X, y, progress=False)
+
+# View the summary
+mod_hwy.summary()
+</script>
+<script type="text/plain" class="test">check("mod_hwy" in globals() and len(mod_hwy.terms) == 6, "Fit `mod_hwy` with five smooth terms.")
+check("summary()" in __code__, "Print the summary with `mod_hwy.summary()`.")
+__success__ = "Good! Now read the EDoF column to answer the question."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>The summary of a fitted model is printed by <code>mod_hwy.summary()</code>.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>In the summary, which smooth term (by its column number) is the most wiggly, meaning it has the most effective degrees of freedom?</p>
+<div class="choice" data-q="q4-2-1">
+<div class="option"><input type="radio" name="q4-2-1" id="q4-2-1-0" value="0" data-correct="1"><label for="q4-2-1-0">s(0): weight</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct! With about 10 effective degrees of freedom, the weight effect is the most complex curve.</div></div>
+<div class="option"><input type="radio" name="q4-2-1" id="q4-2-1-1" value="1"><label for="q4-2-1-1">s(1): rpm</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> rpm is quite wiggly too (about 8), but one term has even more EDoF.</div></div>
+<div class="option"><input type="radio" name="q4-2-1" id="q4-2-1-2" value="2"><label for="q4-2-1-2">s(3): comp_ratio</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The compression ratio smooth has only about 2 EDoF: it is almost a straight line.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="3" data-key="c4-e3">
+<h2 class="ex-title"><span class="ex-id">3</span><span class="ex-title-text">Significance and linearity (II)</span></h2>
+<div class="ex-content">
+<p>Using the same model summary (it is printed again for you), look at the <strong>P &gt; x</strong> column and the significance codes.</p>
+<div class="codeblock" data-id="04_03">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["weight", "rpm", "price", "comp_ratio", "width"]]
+y = mpg["hw_mpg"]
+
+mod_hwy = LinearGAM(s(0) + s(1) + s(2) + s(3) + s(4)).gridsearch(X, y, progress=False)
+mod_hwy.summary()
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["weight", "rpm", "price", "comp_ratio", "width"]]
+y = mpg["hw_mpg"]
+
+mod_hwy = LinearGAM(s(0) + s(1) + s(2) + s(3) + s(4)).gridsearch(X, y, progress=False)
+mod_hwy.summary()
+</script>
+
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>Terms with a p-value above 0.05 have no significance code (no <code>*</code>).</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Which of the following is true? (Remember: pyGAM's p-values are approximate and tend to be too small, so treat them as a rough guide.)</p>
+<div class="choice" data-q="q4-3-1">
+<div class="option"><input type="radio" name="q4-3-1" id="q4-3-1-0" value="0"><label for="q4-3-1-0">All five terms are significant</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look at the significance codes: two terms have none.</div></div>
+<div class="option"><input type="radio" name="q4-3-1" id="q4-3-1-1" value="1" data-correct="1"><label for="q4-3-1-1">price and width (s(2) and s(4)) are not significant</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right. Their p-values are well above 0.05, so we have no evidence that they affect highway mpg once the other variables are in the model.</div></div>
+<div class="option"><input type="radio" name="q4-3-1" id="q4-3-1-2" value="2"><label for="q4-3-1-2">comp_ratio is not significant because it is almost linear</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Significance and linearity are different things! The compression ratio effect is nearly linear (about 2 EDoF) but highly significant.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="4" data-key="c4-e4">
+<h2 class="ex-title"><span class="ex-id">4</span><span class="ex-title-text">Does the curve beat a straight line?</span></h2>
+<div class="ex-content">
+<p>Is the extra flexibility of a GAM worth it? A common way to compare models is the <strong>AIC</strong> (Akaike Information Criterion). It rewards a good fit but penalizes complexity, and <strong>lower is better</strong>. pyGAM stores it in <code>statistics_["AIC"]</code>.</p>
+<p><strong>Instructions</strong>
+- Fit a linear model (<code>l(0)</code>) and a GAM (<code>s(0)</code>, with <code>gridsearch()</code>) to the motorcycle data.
+- Print the AIC and the pseudo R-squared of both models.</p>
+<div class="codeblock" data-id="04_04">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, l
+
+mcycle = pd.read_csv("data/mcycle.csv")
+X = mcycle[["times"]]
+y = mcycle["accel"]
+
+# Linear model and GAM
+lm_mod = LinearGAM(___).fit(X, y)
+gam_mod = LinearGAM(___).gridsearch(X, y, progress=False)
+
+# Compare them
+for name, mod in [("linear", lm_mod), ("GAM", gam_mod)]:
+    print(name, "AIC:", round(mod.statistics_["___"], 1),
+          " pseudo R2:", round(mod.statistics_["pseudo_r2"]["explained_deviance"], 3))
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, l
+
+mcycle = pd.read_csv("data/mcycle.csv")
+X = mcycle[["times"]]
+y = mcycle["accel"]
+
+# Linear model and GAM
+lm_mod = LinearGAM(l(0)).fit(X, y)
+gam_mod = LinearGAM(s(0)).gridsearch(X, y, progress=False)
+
+# Compare them
+for name, mod in [("linear", lm_mod), ("GAM", gam_mod)]:
+    print(name, "AIC:", round(mod.statistics_["AIC"], 1),
+          " pseudo R2:", round(mod.statistics_["pseudo_r2"]["explained_deviance"], 3))
+</script>
+<script type="text/plain" class="test">check(lm_mod.terms[0]._name == "linear_term", "`lm_mod` should use a linear term, `l(0)`.")
+check(gam_mod.terms[0]._name == "spline_term", "`gam_mod` should use a smooth term, `s(0)`.")
+check('"AIC"' in __code__ or "'AIC'" in __code__, 'Print `statistics_["AIC"]` for both models.')
+__success__ = "Well done! Lower AIC: the GAM wins by a wide margin."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><ul>
+<li><code>lm_mod.statistics_["AIC"]</code> and <code>gam_mod.statistics_["AIC"]</code>.</li>
+<li>The pseudo R-squared is <code>statistics_["pseudo_r2"]["explained_deviance"]</code>.</li>
+</ul></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>What do the AIC values tell you?</p>
+<div class="choice" data-q="q4-4-1">
+<div class="option"><input type="radio" name="q4-4-1" id="q4-4-1-0" value="0"><label for="q4-4-1-0">The linear model is better: it has fewer parameters</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The AIC already accounts for the number of parameters, and the GAM's AIC is still much lower.</div></div>
+<div class="option"><input type="radio" name="q4-4-1" id="q4-4-1-1" value="1" data-correct="1"><label for="q4-4-1-1">The GAM is much better, even after paying for its extra complexity</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes. The GAM's AIC is about 180 points lower than the linear model's. A difference of more than a few points is already considered strong evidence.</div></div>
+<div class="option"><input type="radio" name="q4-4-1" id="q4-4-1-2" value="2"><label for="q4-4-1-2">AIC can't compare these two models</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Both models are fitted to the same data with the same response, so their AIC values can be compared.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise wide" id="5" data-key="c4-e5">
+<h2 class="ex-title"><span class="ex-id">5</span><span class="ex-title-text">Visualizing GAMs</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Visualizing GAMs</h1></div><aside class="notes"><p>Visualizing GAMs is a key part of understanding them. In this lesson we'll learn to make partial effect plots, and to show uncertainty and the data behind them.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Partial effect plots</h1>
+<p><img alt="Partial effect plots of three smooths" src="assets/images/partial-effects.png" /></p></div><aside class="notes"><p>The plots of the smooths in a GAM are called partial effect plots. Each one shows how the prediction changes with one variable, with all the others held fixed. Because the model is additive, the model's prediction is the sum of these effects plus the intercept.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>By hand with pyGAM</h1>
+<pre><code class="language-python">XX = gam_mod.generate_X_grid(term=0)
+pdep, ci = gam_mod.partial_dependence(term=0, X=XX, width=0.95)
+
+plt.plot(XX[:, 0], pdep)
+plt.fill_between(XX[:, 0], ci[:, 0], ci[:, 1], alpha=0.3)
+</code></pre></div><aside class="notes"><p>pyGAM gives us the ingredients for these plots. generate_X_grid creates a fine grid of values for one term, and partial_dependence returns the effect of that term along the grid. With width equal to 0.95, it also returns a 95 percent confidence interval. We then draw them with matplotlib.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>With the course helper</h1>
+<pre><code class="language-python">from gamtools import plot_gam
+plot_gam(gam_mod, X, y, residuals=True)
+</code></pre>
+<p><img alt="plot_gam with residuals" src="assets/images/showing-data.png" /></p></div><aside class="notes"><p>To save typing, this course provides plot_gam, which works like the plot function of R's mgcv package. It draws each term with its confidence band and a rug of the data along the x axis. With residuals=True it adds the partial residuals: the data points with the effects of the other terms removed. They show how well the smooth follows the data.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Selecting terms</h1>
+<pre><code class="language-python">plot_gam(mod_hwy, X, y, terms=[0, 2])
+</code></pre></div><aside class="notes"><p>In a model with many terms, we can draw a subset of them with the terms argument, giving the positions of the terms we want.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Showing uncertainty</h1>
+<p><img alt="Shaded and dashed confidence intervals" src="assets/images/shading-se.png" /></p>
+<pre><code class="language-python">plot_gam(mod, X, y, shade=False)    # dashed lines
+plot_gam(mod, X, y, shift=True)     # add the intercept
+</code></pre></div><aside class="notes"><p>By default the 95 percent confidence interval is drawn as a shaded band; shade=False draws dashed lines instead. Partial effects are centered around zero. With shift=True, the intercept is added so that the y axis is on the scale of the response, which is often easier to read.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 6</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="6" data-key="c4-e6">
+<h2 class="ex-title"><span class="ex-id">6</span><span class="ex-title-text">Plotting the motorcycle crash model and data</span></h2>
+<div class="ex-content">
+<p>Before using the <code>plot_gam()</code> helper again, let's build a partial effect plot by hand. pyGAM's <code>partial_dependence()</code> method returns the effect of one term along a grid of values, plus a confidence interval when you pass <code>width=0.95</code>.</p>
+<p><strong>Instructions</strong>
+- Create a grid of <code>times</code> with <code>generate_X_grid(term=0)</code>.
+- Compute the partial effect and its 95% confidence interval with <code>partial_dependence()</code>.
+- Draw the curve, the shaded interval, and the partial residuals.</p>
+<div class="codeblock" data-id="04_06">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, l
+
+mcycle = pd.read_csv("data/mcycle.csv")
+X = mcycle[["times"]]
+y = mcycle["accel"]
+
+import matplotlib.pyplot as plt
+gam_mod = LinearGAM(s(0)).gridsearch(X, y, progress=False)
+
+# Grid of times
+XX = gam_mod.___(term=0)
+
+# Partial effect and 95% confidence interval
+pdep, ci = gam_mod.partial_dependence(term=0, X=XX, width=___)
+
+# Partial residuals: data minus everything except this term
+partial_res = y - gam_mod.predict(X) + gam_mod.partial_dependence(term=0, X=X)
+
+plt.fill_between(XX[:, 0], ci[:, 0], ci[:, 1], color="#ec625D", alpha=0.3)
+plt.plot(XX[:, 0], pdep, color="k", lw=2)
+plt.scatter(mcycle["times"], partial_res, facecolors="none", edgecolors="grey", s=14)
+plt.xlabel("times"); plt.ylabel("s(times)")
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, l
+
+mcycle = pd.read_csv("data/mcycle.csv")
+X = mcycle[["times"]]
+y = mcycle["accel"]
+
+import matplotlib.pyplot as plt
+gam_mod = LinearGAM(s(0)).gridsearch(X, y, progress=False)
+
+# Grid of times
+XX = gam_mod.generate_X_grid(term=0)
+
+# Partial effect and 95% confidence interval
+pdep, ci = gam_mod.partial_dependence(term=0, X=XX, width=0.95)
+
+# Partial residuals: data minus everything except this term
+partial_res = y - gam_mod.predict(X) + gam_mod.partial_dependence(term=0, X=X)
+
+plt.fill_between(XX[:, 0], ci[:, 0], ci[:, 1], color="#ec625D", alpha=0.3)
+plt.plot(XX[:, 0], pdep, color="k", lw=2)
+plt.scatter(mcycle["times"], partial_res, facecolors="none", edgecolors="grey", s=14)
+plt.xlabel("times"); plt.ylabel("s(times)")
+</script>
+<script type="text/plain" class="test">check("XX" in globals() and XX.shape == (100, 1), "Create the grid with `gam_mod.generate_X_grid(term=0)`.")
+check("ci" in globals() and ci.shape == (100, 2), "Use `width=0.95` to get the confidence interval.")
+__success__ = "Great! You built a partial effect plot from scratch."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><ul>
+<li><code>pdep, ci = gam_mod.partial_dependence(term=0, X=XX, width=0.95)</code>.</li>
+<li><code>ci[:, 0]</code> is the lower and <code>ci[:, 1]</code> the upper bound, ready for <code>plt.fill_between()</code>.</li>
+</ul></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Where is the confidence band of the crash model widest?</p>
+<div class="choice" data-q="q4-6-1">
+<div class="option"><input type="radio" name="q4-6-1" id="q4-6-1-0" value="0"><label for="q4-6-1-0">Where the curve dips the most</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The dip is well covered by data, so the curve is estimated precisely there.</div></div>
+<div class="option"><input type="radio" name="q4-6-1" id="q4-6-1-1" value="1" data-correct="1"><label for="q4-6-1-1">Near the edges of the data, where there are few observations</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. Uncertainty grows where data are sparse, especially at the ends of the range.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="7" data-key="c4-e7">
+<h2 class="ex-title"><span class="ex-id">7</span><span class="ex-title-text">Plotting multiple auto performance variables</span></h2>
+<div class="ex-content">
+<p>Now we'll plot several terms of a multivariate model with <code>plot_gam()</code>. Its <code>terms</code> argument selects which terms to draw, by position, like <code>select</code> in R's <code>plot.gam()</code>.</p>
+<p><strong>Instructions</strong>
+- Plot all terms of <code>mod_hwy</code> with partial residuals.
+- Then plot only the third term, <code>price</code> (term number 2).</p>
+<div class="codeblock" data-id="04_07">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["weight", "rpm", "price", "comp_ratio", "width"]]
+y = mpg["hw_mpg"]
+
+mod_hwy = LinearGAM(s(0) + s(1) + s(2) + s(3) + s(4)).gridsearch(X, y, progress=False)
+
+# Plot all the terms with partial residuals
+plot_gam(mod_hwy, X, y, residuals=___)
+
+# Plot only the price term (term 2)
+plot_gam(mod_hwy, X, y, terms=___, residuals=True)
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["weight", "rpm", "price", "comp_ratio", "width"]]
+y = mpg["hw_mpg"]
+
+mod_hwy = LinearGAM(s(0) + s(1) + s(2) + s(3) + s(4)).gridsearch(X, y, progress=False)
+
+# Plot all the terms with partial residuals
+plot_gam(mod_hwy, X, y, residuals=True)
+
+# Plot only the price term (term 2)
+plot_gam(mod_hwy, X, y, terms=[2], residuals=True)
+</script>
+<script type="text/plain" class="test">c = __code__.replace(" ", "")
+check("residuals=True" in c, "Show the partial residuals with `residuals=True`.")
+check("terms=[2]" in c, "The second plot should only show term 2: `terms=[2]`.")
+__success__ = "Nice! Price has a wide confidence band that easily contains a flat line."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><ul>
+<li><code>plot_gam(mod, X, y, residuals=True)</code> plots every term.</li>
+<li><code>plot_gam(mod, X, y, terms=[2])</code> plots just term 2.</li>
+</ul></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="8" data-key="c4-e8">
+<h2 class="ex-title"><span class="ex-id">8</span><span class="ex-title-text">Visualizing auto performance uncertainty</span></h2>
+<div class="ex-content">
+<p><code>plot_gam()</code> can also change how uncertainty is shown:</p>
+<ul>
+<li><code>shade=False</code> draws the confidence interval as dashed lines instead of a shaded area.</li>
+<li><code>shift=True</code> adds the model intercept, so the y axis shows actual highway mpg instead of a centered effect.</li>
+</ul>
+<p><strong>Instructions</strong>
+- Plot the <code>weight</code> effect (term 0) with a dashed confidence interval.
+- Plot it again with a shaded interval, shifted by the intercept.</p>
+<div class="codeblock" data-id="04_08">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["weight", "rpm", "price", "comp_ratio", "width"]]
+y = mpg["hw_mpg"]
+
+mod_hwy = LinearGAM(s(0) + s(1) + s(2) + s(3) + s(4)).gridsearch(X, y, progress=False)
+
+# Weight effect with a dashed confidence interval
+plot_gam(mod_hwy, X, y, terms=[0], shade=___)
+
+# Weight effect, shaded, shifted by the intercept
+plot_gam(mod_hwy, X, y, terms=[0], shade=True, shift=___)
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+X = mpg[["weight", "rpm", "price", "comp_ratio", "width"]]
+y = mpg["hw_mpg"]
+
+mod_hwy = LinearGAM(s(0) + s(1) + s(2) + s(3) + s(4)).gridsearch(X, y, progress=False)
+
+# Weight effect with a dashed confidence interval
+plot_gam(mod_hwy, X, y, terms=[0], shade=False)
+
+# Weight effect, shaded, shifted by the intercept
+plot_gam(mod_hwy, X, y, terms=[0], shade=True, shift=True)
+</script>
+<script type="text/plain" class="test">check("shade=False" in __code__.replace(" ", ""), "Use `shade=False` for the first plot.")
+check("shift=True" in __code__.replace(" ", ""), "Use `shift=True` for the second plot.")
+__success__ = "Well done! Shifting puts the effect on the scale of highway mpg."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>Combine arguments: <code>plot_gam(mod_hwy, X, y, terms=[0], shade=True, shift=True)</code>.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>After shifting by the intercept, what is the predicted highway mpg of the lightest cars (around 1,500 lbs)?</p>
+<div class="choice" data-q="q4-8-1">
+<div class="option"><input type="radio" name="q4-8-1" id="q4-8-1-0" value="0"><label for="q4-8-1-0">Around 10 mpg</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Check the y axis of the shifted plot at the left end of the curve.</div></div>
+<div class="option"><input type="radio" name="q4-8-1" id="q4-8-1-1" value="1" data-correct="1"><label for="q4-8-1-1">Above 40 mpg</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes, the lightest cars are by far the most efficient, at over 40 mpg on the highway (other variables held at their average effect).</div></div>
+<div class="option"><input type="radio" name="q4-8-1" id="q4-8-1-2" value="2"><label for="q4-8-1-2">Around 0 mpg</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> That is the unshifted plot, where effects are centered on zero.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+</div>
+<nav class="pagination"><a class="btn btn-theme" href="chapter3.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="chapter5.html">Next chapter &#8594;</a></nav>
+</main>
+<footer class="footer">
+<div class="footer-content">
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>This is a free, open source course on fitting, visualizing, understanding, and predicting from Generalized Additive Models in Python. It is a Python adaptation of <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by <a href='https://www.noamross.net/'>Noam Ross</a>, licensed under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. The structure, explanations, datasets and several figures come from his course, which itself grew out of teaching with David Miller, Gavin L. Simpson and Eric J. Pedersen, on a web framework designed by Ines Montani. The text and code were changed to use Python and pyGAM, and the material was reorganised into eight chapters.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request if you find something that could be fixed or improved.</p></section>
+<section class="footer-section"><h2 class="footer-title">About</h2><p>This Python version is maintained by <a href='https://github.com/OmarElMakkaoui'>Omar El Makkaoui</a>. Python runs in your browser through Pyodide, and models are fitted with pyGAM. A few helpers that mirror mgcv functions pyGAM lacks (plot_gam, gam_check, concurvity, vis_gam) live in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p><p><a rel='license' href='https://creativecommons.org/licenses/by/4.0/'><img alt='Creative Commons License CC BY 4.0' src='https://i.creativecommons.org/l/by/4.0/88x31.png' width='88' height='31'/></a></p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://noamross.github.io/gams-in-r-course/">Original R course by Noam Ross</a></li> <li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source Code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>

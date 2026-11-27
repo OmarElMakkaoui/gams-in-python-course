@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 - Multivariate GAMs | Generalized Additive Models in Python</title>
+<meta name="description" content="Real data have many variables. Here you will build GAMs of car fuel efficiency that add up several smooth terms, mix them with linear and categorical terms, and let a smooth change shape between groups of cars.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono:500|IBM+Plex+Sans:700|Lato:400,400i,700,700i&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<a class="logo-small" href="./" title="Back to the course overview"><svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+<main class="content">
+<header class="header"><h1 class="title">3 - Multivariate GAMs</h1><div class="chapter-desc-top"><p>Real data have many variables. Here you will build GAMs of car fuel efficiency that add up several smooth terms, mix them with linear and categorical terms, and let a smooth change shape between groups of cars.</p></div></header>
+<div class="chapter" data-chapter="3">
+<section class="exercise wide" id="1" data-key="c3-e1">
+<h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Multivariate GAMs</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Multivariate GAMs</h1></div><aside class="notes"><p>So far, our models have had a single smooth. GAMs can do much more: they can include many smooth terms, and mix them with linear and categorical terms. In this lesson we build multivariate GAMs.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>The mpg data</h1>
+<pre><code class="language-python">mpg = pd.read_csv(&quot;data/mpg.csv&quot;)
+mpg[[&quot;city_mpg&quot;, &quot;weight&quot;, &quot;length&quot;, &quot;price&quot;, &quot;fuel&quot;, &quot;drive&quot;]].head()
+</code></pre>
+<pre class="out"><code>   city_mpg  weight  length  price fuel drive
+0        21    2548   168.8  13495  gas   rwd
+1        21    2548   168.8  16500  gas   rwd
+2        19    2823   171.2  16500  gas   rwd
+3        24    2337   176.6  13950  gas   fwd
+4        18    2824   176.6  17450  gas   4wd
+</code></pre></div><aside class="notes"><p>We'll use the mpg data, which describes the fuel efficiency of almost 200 cars along with their size, weight, price, engine type and more. Our response is city_mpg, the city fuel efficiency in miles per gallon.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Adding smooth terms</h1>
+<pre><code class="language-python">X = mpg[[&quot;weight&quot;, &quot;length&quot;]]
+model = LinearGAM(s(0) + s(1)).gridsearch(X, mpg[&quot;city_mpg&quot;])
+</code></pre>
+<p><img alt="Two smooth terms" src="assets/images/twovars.png" /></p></div><aside class="notes"><p>To add more variables, we add more terms. In pyGAM, terms refer to columns of X by position: s(0) is a smooth of the first column, weight, and s(1) a smooth of length. The model's prediction is the sum of the two smooths plus an intercept. That is the "additive" in Generalized Additive Model.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Linear terms</h1>
+<pre><code class="language-python">X = mpg[[&quot;weight&quot;, &quot;length&quot;]]
+model = LinearGAM(s(0) + l(1)).gridsearch(X, mpg[&quot;city_mpg&quot;])
+</code></pre>
+<p><img alt="A smooth and a linear term" src="assets/images/mixed-linear.png" /></p></div><aside class="notes"><p>Not every variable needs to be smooth. With the l() term we can include a variable as a simple linear effect, here length. A model with only linear terms is a linear regression. We can mix and match linear and smooth terms as we need.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Categorical terms</h1>
+<pre><code class="language-python">mpg[&quot;fuel_code&quot;] = mpg[&quot;fuel&quot;].astype(&quot;category&quot;).cat.codes
+X = mpg[[&quot;weight&quot;, &quot;fuel_code&quot;]]
+model = LinearGAM(s(0) + f(1)).gridsearch(X, mpg[&quot;city_mpg&quot;])
+</code></pre>
+<p><img alt="A smooth and a categorical term" src="assets/images/categorical.png" /></p></div><aside class="notes"><p>Categorical variables are included with the factor term f(). pyGAM needs the categories to be integer codes, so we first convert the text column with astype("category").cat.codes. The model fits one value per category: here diesel cars are more efficient than gas cars of the same weight. This is like a separate intercept for each category.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Category-level smooths</h1>
+<pre><code class="language-python">dummies = pd.get_dummies(mpg[&quot;fuel&quot;], dtype=float)   # columns: diesel, gas
+X = pd.concat([mpg[[&quot;weight&quot;]], dummies], axis=1)
+model = LinearGAM(s(0, by=1) + s(0, by=2)).gridsearch(X, mpg[&quot;city_mpg&quot;])
+</code></pre>
+<p><img alt="One smooth per fuel type" src="assets/images/categorical-by.png" /></p></div><aside class="notes"><p>We can also let a smooth take a different shape for each category. In mgcv this is the "by" argument with a factor. In pyGAM, the by argument multiplies a smooth by another column. If that column is a 0/1 indicator of one category, the smooth only applies to that category. With one indicator per category, we get one curve per category: here one for diesel and one for gas cars.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 6</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="2" data-key="c3-e2">
+<h2 class="ex-title"><span class="ex-id">2</span><span class="ex-title-text">Multivariate GAMs of auto performance</span></h2>
+<div class="ex-content">
+<p>GAMs can accept multiple variables of different types. In the following exercises, you'll work with the <code>mpg</code> dataset from the R package <a href="https://www.rdocumentation.org/packages/gamair/topics/mpg"><code>gamair</code></a>, which describes 195 cars, to practice fitting models of different forms. (We renamed columns like <code>city.mpg</code> to <code>city_mpg</code>, and dropped 10 cars with missing values.)</p>
+<p>In pyGAM, terms refer to <strong>column positions</strong> in <code>X</code>. If <code>X = mpg[["weight", "length", "price"]]</code>, then <code>s(0)</code> is weight, <code>s(1)</code> is length and <code>s(2)</code> is price.</p>
+<p><strong>Instructions</strong>
+- Use <code>.head()</code> and <code>.info()</code> to examine the <code>mpg</code> data set.
+- Fit a GAM to these data to predict <code>city_mpg</code> as the sum of smooth functions of <code>weight</code>, <code>length</code>, and <code>price</code>.
+- Use the <code>plot_gam()</code> call provided to visualize the model.</p>
+<div class="codeblock" data-id="03_02">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, f
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+
+# Examine the data
+print(mpg.___())
+mpg.___()
+
+# Fit the model: city_mpg ~ s(weight) + s(length) + s(price)
+X = mpg[["weight", "length", "price"]]
+y = mpg["city_mpg"]
+mod_city = LinearGAM(___).gridsearch(X, y, progress=False)
+
+# Plot the model
+plot_gam(mod_city, X, y, residuals=True)
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, f
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+
+# Examine the data
+print(mpg.head())
+mpg.info()
+
+# Fit the model: city_mpg ~ s(weight) + s(length) + s(price)
+X = mpg[["weight", "length", "price"]]
+y = mpg["city_mpg"]
+mod_city = LinearGAM(s(0) + s(1) + s(2)).gridsearch(X, y, progress=False)
+
+# Plot the model
+plot_gam(mod_city, X, y, residuals=True)
+</script>
+<script type="text/plain" class="test">check("mod_city" in globals(), "Did you fit `mod_city`?")
+names = [t._name for t in mod_city.terms if not t.isintercept]
+check(names == ["spline_term"] * 3, "`mod_city` should contain three smooth terms: `s(0) + s(1) + s(2)`.")
+check(sorted(t.feature for t in mod_city.terms if not t.isintercept) == [0, 1, 2], "Use one smooth for each of the columns 0, 1 and 2.")
+__success__ = "Great! Three smooth terms, added together."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>Terms are added together with <code>+</code>: <code>s(0) + s(1) + s(2)</code> is the sum of three smooth functions, of columns 0, 1 and 2 of <code>X</code>.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Which variable has the strongest and most clearly non-linear effect on city fuel efficiency?</p>
+<div class="choice" data-q="q3-2-1">
+<div class="option"><input type="radio" name="q3-2-1" id="q3-2-1-0" value="0" data-correct="1"><label for="q3-2-1-0">weight</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes. City mpg drops steeply as weight increases, then levels off for heavy cars.</div></div>
+<div class="option"><input type="radio" name="q3-2-1" id="q3-2-1-1" value="1"><label for="q3-2-1-1">length</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The length effect is weaker and its confidence band is wide.</div></div>
+<div class="option"><input type="radio" name="q3-2-1" id="q3-2-1-2" value="2"><label for="q3-2-1-2">price</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Price has an effect, but it is smaller and closer to linear than the weight effect.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="3" data-key="c3-e3">
+<h2 class="ex-title"><span class="ex-id">3</span><span class="ex-title-text">Adding categorical variables to the auto performance model</span></h2>
+<div class="ex-content">
+<p>Now you'll include categorical variables in your model. In pyGAM, a categorical (factor) term is written <code>f()</code>. Its column must contain <strong>integer codes</strong> (0, 1, 2, ...), so we convert text categories with <code>.astype("category").cat.codes</code>.</p>
+<p><strong>Instructions</strong>
+- Convert <code>fuel</code>, <code>drive</code>, and <code>style</code> to integer codes (the first is done for you).
+- Fit a GAM modeling <code>city_mpg</code> as a sum of smooth functions of <code>weight</code>, <code>length</code>, and <code>price</code>, plus factor terms for <code>fuel</code>, <code>drive</code>, and <code>style</code>.
+- Visualize the model.</p>
+<div class="codeblock" data-id="03_03">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, f
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+
+# Convert categories to integer codes
+mpg["fuel_code"] = mpg["fuel"].astype("category").cat.codes
+mpg["drive_code"] = mpg["___"].astype("category").cat.codes
+mpg["style_code"] = ___
+print(dict(enumerate(mpg["fuel"].astype("category").cat.categories)))
+
+# Fit the model
+X = mpg[["weight", "length", "price", "fuel_code", "drive_code", "style_code"]]
+y = mpg["city_mpg"]
+mod_city2 = LinearGAM(s(0) + s(1) + s(2) + ___).gridsearch(X, y, progress=False)
+
+# Plot the model
+plot_gam(mod_city2, X, y, residuals=True)
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, f
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+
+# Convert categories to integer codes
+mpg["fuel_code"] = mpg["fuel"].astype("category").cat.codes
+mpg["drive_code"] = mpg["drive"].astype("category").cat.codes
+mpg["style_code"] = mpg["style"].astype("category").cat.codes
+print(dict(enumerate(mpg["fuel"].astype("category").cat.categories)))
+
+# Fit the model
+X = mpg[["weight", "length", "price", "fuel_code", "drive_code", "style_code"]]
+y = mpg["city_mpg"]
+mod_city2 = LinearGAM(s(0) + s(1) + s(2) + f(3) + f(4) + f(5)).gridsearch(X, y, progress=False)
+
+# Plot the model
+plot_gam(mod_city2, X, y, residuals=True)
+</script>
+<script type="text/plain" class="test">check("style_code" in mpg and mpg["style_code"].nunique() == 5, "Create `style_code` from the `style` column.")
+check("drive_code" in mpg and mpg["drive_code"].nunique() == 3, "Create `drive_code` from the `drive` column.")
+names = sorted((t._name, t.feature) for t in mod_city2.terms if not t.isintercept)
+check(names == [("factor_term", 3), ("factor_term", 4), ("factor_term", 5), ("spline_term", 0), ("spline_term", 1), ("spline_term", 2)],
+      "`mod_city2` should be `s(0) + s(1) + s(2) + f(3) + f(4) + f(5)`.")
+__success__ = "Well done! Smooth and categorical terms in one model."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><ul>
+<li>Columns 3, 4 and 5 of <code>X</code> are the three codes, so the factor terms are <code>f(3) + f(4) + f(5)</code>.</li>
+<li>Mix smooth and factor terms with <code>+</code>: <code>s(0) + s(1) + s(2) + f(3) + f(4) + f(5)</code>.</li>
+</ul></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p><code>fuel</code> is coded 0 = diesel and 1 = gas. What does the <code>f(fuel_code)</code> panel show?</p>
+<div class="choice" data-q="q3-3-1">
+<div class="option"><input type="radio" name="q3-3-1" id="q3-3-1-0" value="0" data-correct="1"><label for="q3-3-1-0">Diesel cars have better city fuel efficiency than gas cars, all else being equal</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right: the diesel level sits several mpg above the gas level, after accounting for weight, length, price, drive and style.</div></div>
+<div class="option"><input type="radio" name="q3-3-1" id="q3-3-1-1" value="1"><label for="q3-3-1-1">Gas cars have better city fuel efficiency</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look at which level (0 = diesel, 1 = gas) has the higher value.</div></div>
+<div class="option"><input type="radio" name="q3-3-1" id="q3-3-1-2" value="2"><label for="q3-3-1-2">Fuel type has no effect</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The two levels are far apart and their error bars don't overlap.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="4" data-key="c3-e4">
+<h2 class="ex-title"><span class="ex-id">4</span><span class="ex-title-text">Category-level smooths for different auto types</span></h2>
+<div class="ex-content">
+<p>Now you'll extend your model so a smooth can take a different shape for each level of a categorical variable. In R's <code>mgcv</code> this is written <code>s(weight, by = drive)</code>. In pyGAM, the <code>by</code> argument of <code>s()</code> <em>multiplies</em> the smooth by another column. Multiplying by a 0/1 indicator column switches the smooth on for one group only, so we fit one smooth per drive type.</p>
+<p><strong>Instructions</strong>
+- Create one 0/1 indicator column per drive type with <code>pd.get_dummies()</code> (done for you).
+- Fit a model where <code>city_mpg</code> is a smooth function of <code>weight</code> with a <strong>separate smooth for each drive type</strong>, using <code>by=</code> with the indicator columns 1, 2 and 3.
+- Run the code to plot the predicted curve for each drive type.</p>
+<div class="codeblock" data-id="03_04">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, f
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# One 0/1 indicator column per drive type
+dummies = pd.get_dummies(mpg["drive"], dtype=float)
+X = pd.concat([mpg[["weight"]], dummies], axis=1)
+print(X.columns.tolist())          # column 0 = weight, 1..3 = indicators
+y = mpg["city_mpg"]
+
+# One smooth of weight per drive type
+mod_by = LinearGAM(s(0, by=1) + ___ + ___).gridsearch(X, y, progress=False)
+
+# Predicted curve for each drive type
+w = np.linspace(mpg["weight"].min(), mpg["weight"].max(), 100)
+for j, drive in enumerate(dummies.columns, start=1):
+    grid = np.zeros((100, 4)); grid[:, 0] = w; grid[:, j] = 1
+    pred = mod_by.predict(grid)
+    ci = mod_by.confidence_intervals(grid, width=0.95)
+    line, = plt.plot(w, pred, lw=2, label=drive)
+    plt.fill_between(w, ci[:, 0], ci[:, 1], color=line.get_color(), alpha=0.15)
+plt.scatter(mpg["weight"], y, s=8, color="grey")
+plt.ylim(5, 55); plt.xlabel("weight"); plt.ylabel("city_mpg"); plt.legend(title="drive")
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, f
+from gamtools import plot_gam
+
+mpg = pd.read_csv("data/mpg.csv")
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# One 0/1 indicator column per drive type
+dummies = pd.get_dummies(mpg["drive"], dtype=float)
+X = pd.concat([mpg[["weight"]], dummies], axis=1)
+print(X.columns.tolist())          # column 0 = weight, 1..3 = indicators
+y = mpg["city_mpg"]
+
+# One smooth of weight per drive type
+mod_by = LinearGAM(s(0, by=1) + s(0, by=2) + s(0, by=3)).gridsearch(X, y, progress=False)
+
+# Predicted curve for each drive type
+w = np.linspace(mpg["weight"].min(), mpg["weight"].max(), 100)
+for j, drive in enumerate(dummies.columns, start=1):
+    grid = np.zeros((100, 4)); grid[:, 0] = w; grid[:, j] = 1
+    pred = mod_by.predict(grid)
+    ci = mod_by.confidence_intervals(grid, width=0.95)
+    line, = plt.plot(w, pred, lw=2, label=drive)
+    plt.fill_between(w, ci[:, 0], ci[:, 1], color=line.get_color(), alpha=0.15)
+plt.scatter(mpg["weight"], y, s=8, color="grey")
+plt.ylim(5, 55); plt.xlabel("weight"); plt.ylabel("city_mpg"); plt.legend(title="drive")
+</script>
+<script type="text/plain" class="test">bys = sorted(t.by for t in mod_by.terms if not t.isintercept)
+check(bys == [1, 2, 3], "`mod_by` should be `s(0, by=1) + s(0, by=2) + s(0, by=3)`.")
+check(all(t.feature == 0 for t in mod_by.terms if not t.isintercept), "Each smooth should be a smooth of weight, column 0.")
+__success__ = "Excellent! Each drive type gets its own weight curve."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><ul>
+<li>A smooth of column 0 that only applies to the cars where column 1 equals 1 is <code>s(0, by=1)</code>.</li>
+<li>You need three of them: <code>s(0, by=1) + s(0, by=2) + s(0, by=3)</code>.</li>
+</ul></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Note: pyGAM smooths are not centered like mgcv's, so each group's smooth already carries its own average level, and we do not need to add a separate <code>f(drive)</code> term as we would in R.</p>
+<p>Look at the curves. For which drive type is the weight effect most uncertain?</p>
+<div class="choice" data-q="q3-4-1">
+<div class="option"><input type="radio" name="q3-4-1" id="q3-4-1-0" value="0"><label for="q3-4-1-0">fwd (front-wheel drive)</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Front-wheel drive cars are the most common (116 cars), so their curve is estimated well.</div></div>
+<div class="option"><input type="radio" name="q3-4-1" id="q3-4-1-1" value="1"><label for="q3-4-1-1">rwd (rear-wheel drive)</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> There are 71 rear-wheel drive cars, enough to estimate their curve reasonably well.</div></div>
+<div class="option"><input type="radio" name="q3-4-1" id="q3-4-1-2" value="2" data-correct="1"><label for="q3-4-1-2">4wd (four-wheel drive)</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. There are only 8 four-wheel drive cars, so the 4wd curve is poorly constrained. Separate smooths per group need enough data in every group.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+</div>
+<nav class="pagination"><a class="btn btn-theme" href="chapter2.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="chapter4.html">Next chapter &#8594;</a></nav>
+</main>
+<footer class="footer">
+<div class="footer-content">
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>This is a free, open source course on fitting, visualizing, understanding, and predicting from Generalized Additive Models in Python. It is a Python adaptation of <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by <a href='https://www.noamross.net/'>Noam Ross</a>, licensed under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. The structure, explanations, datasets and several figures come from his course, which itself grew out of teaching with David Miller, Gavin L. Simpson and Eric J. Pedersen, on a web framework designed by Ines Montani. The text and code were changed to use Python and pyGAM, and the material was reorganised into eight chapters.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request if you find something that could be fixed or improved.</p></section>
+<section class="footer-section"><h2 class="footer-title">About</h2><p>This Python version is maintained by <a href='https://github.com/OmarElMakkaoui'>Omar El Makkaoui</a>. Python runs in your browser through Pyodide, and models are fitted with pyGAM. A few helpers that mirror mgcv functions pyGAM lacks (plot_gam, gam_check, concurvity, vis_gam) live in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p><p><a rel='license' href='https://creativecommons.org/licenses/by/4.0/'><img alt='Creative Commons License CC BY 4.0' src='https://i.creativecommons.org/l/by/4.0/88x31.png' width='88' height='31'/></a></p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://noamross.github.io/gams-in-r-course/">Original R course by Noam Ross</a></li> <li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source Code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>

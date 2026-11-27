@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 - Interactions: Categories and Tensors | Generalized Additive Models in Python</title>
+<meta name="description" content="When the effect of one variable depends on another, you need interactions. You will let a smooth change with a category, flooding frequency, and build tensor product smooths that combine variables measured on very different scales, like space and elevation.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono:500|IBM+Plex+Sans:700|Lato:400,400i,700,700i&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<a class="logo-small" href="./" title="Back to the course overview"><svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+<main class="content">
+<header class="header"><h1 class="title">7 - Interactions: Categories and Tensors</h1><div class="chapter-desc-top"><p>When the effect of one variable depends on another, you need interactions. You will let a smooth change with a category, flooding frequency, and build tensor product smooths that combine variables measured on very different scales, like space and elevation.</p></div></header>
+<div class="chapter" data-chapter="7">
+<section class="exercise wide" id="1" data-key="c7-e1">
+<h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Visualizing categorical-continuous interactions</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Categorical-continuous interactions</h1></div><aside class="notes"><p>We've seen interactions between continuous variables. Now let's look at interactions between a continuous and a categorical variable, and how to visualize them.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Separate smooths per category</h1>
+<pre><code class="language-python">dummies = pd.get_dummies(meuse[&quot;ffreq&quot;].astype(str), prefix=&quot;ffreq&quot;, dtype=float)
+X = pd.concat([meuse[[&quot;dist&quot;]], dummies], axis=1)
+mod_sep = LinearGAM(s(0, by=1) + s(0, by=2) + s(0, by=3)).gridsearch(X, meuse[&quot;copper&quot;])
+</code></pre></div><aside class="notes"><p>In chapter 3 we used the by argument with 0/1 indicator columns to fit a separate smooth for each category. Each smooth is estimated independently, with its own shape.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Factor-smooth interactions</h1>
+<pre><code class="language-python">X = meuse[[&quot;dist&quot;, &quot;ffreq&quot;]].assign(ffreq=lambda d: d[&quot;ffreq&quot;] - 1)
+mod_fs = LinearGAM(te(0, 1, dtype=[&quot;numerical&quot;, &quot;categorical&quot;])).gridsearch(X, meuse[&quot;copper&quot;])
+</code></pre></div><aside class="notes"><p>Another approach is a factor-smooth interaction: a tensor product of a smooth with a categorical variable. It produces one curve per category too, but the curves share their smoothing parameters. This is similar to mgcv's "fs" smooths. It is a good choice when there are many categories, or few observations in some of them.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Plotting the curves</h1>
+<p><img alt="Copper against distance for each flooding class" src="assets/images/ffreq-curves.png" /></p></div><aside class="notes"><p>The clearest way to show a categorical-continuous interaction is to draw the predicted curve for each category on the same axes. Here, copper decreases with distance from the river for every flooding class, but starts much higher in frequently flooded areas.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 4</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="2" data-key="c7-e2">
+<h2 class="ex-title"><span class="ex-id">2</span><span class="ex-title-text">Soil pollution under different flooding frequencies</span></h2>
+<div class="ex-content">
+<p>Does the way copper pollution falls with distance from the river depend on how often the land floods? The <code>ffreq</code> column of <code>meuse</code> is the flooding frequency class: 1 = once in two years, 2 = once in ten years, 3 = once in 50 years.</p>
+<p><strong>Instructions</strong>
+- Create one 0/1 indicator column per flooding class (done for you).
+- Fit a model of <code>copper</code> with a <strong>separate smooth of <code>dist</code> for each flooding class</strong>, using <code>by=</code> with the indicator columns.
+- Print the summary.</p>
+<div class="codeblock" data-id="07_02">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+# One indicator column per flooding class
+dummies = pd.get_dummies(meuse["ffreq"].astype(str), prefix="ffreq", dtype=float)
+X = pd.concat([meuse[["dist"]], dummies], axis=1)
+print(X.columns.tolist())
+y = meuse["copper"]
+
+# Separate smooths of distance for each class
+mod_sep = LinearGAM(___).gridsearch(X, y, progress=False)
+
+# Examine the summary
+mod_sep.summary()
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+# One indicator column per flooding class
+dummies = pd.get_dummies(meuse["ffreq"].astype(str), prefix="ffreq", dtype=float)
+X = pd.concat([meuse[["dist"]], dummies], axis=1)
+print(X.columns.tolist())
+y = meuse["copper"]
+
+# Separate smooths of distance for each class
+mod_sep = LinearGAM(s(0, by=1) + s(0, by=2) + s(0, by=3)).gridsearch(X, y, progress=False)
+
+# Examine the summary
+mod_sep.summary()
+</script>
+<script type="text/plain" class="test">check(sorted(t.by for t in mod_sep.terms if not t.isintercept) == [1, 2, 3], "`mod_sep` should be `s(0, by=1) + s(0, by=2) + s(0, by=3)`.")
+__success__ = "Well done! One distance curve per flooding class."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>Column 0 is <code>dist</code>, columns 1 to 3 are the indicators: <code>s(0, by=1) + s(0, by=2) + s(0, by=3)</code>.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="3" data-key="c7-e3">
+<h2 class="ex-title"><span class="ex-id">3</span><span class="ex-title-text">A factor-smooth interaction</span></h2>
+<div class="ex-content">
+<p>Separate smooths are estimated independently. An alternative is a <strong>factor-smooth interaction</strong>, similar to mgcv's <code>bs = "fs"</code>: a tensor product of a smooth of <code>dist</code> with a categorical margin. In pyGAM you build it with <code>te()</code> and tell it that the second variable is categorical with <code>dtype=["numerical", "categorical"]</code>. The categories must be integer codes 0, 1, 2.</p>
+<p><strong>Instructions</strong>
+- Fit a model of <code>copper</code> with a factor-smooth interaction of <code>dist</code> and <code>ffreq</code>.
+- Compare its AIC with the separate-smooths model.</p>
+<div class="codeblock" data-id="07_03">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+dummies = pd.get_dummies(meuse["ffreq"].astype(str), prefix="ffreq", dtype=float)
+X_sep = pd.concat([meuse[["dist"]], dummies], axis=1)
+y = meuse["copper"]
+mod_sep = LinearGAM(s(0, by=1) + s(0, by=2) + s(0, by=3)).gridsearch(X_sep, y, progress=False)
+
+# Factor codes 0, 1, 2 for the flooding classes
+X_fs = meuse[["dist"]].assign(ffreq_code=meuse["ffreq"] - 1)
+
+# Factor-smooth interaction
+mod_fs = LinearGAM(te(0, 1, dtype=___)).gridsearch(X_fs, y, progress=False)
+
+print("Separate smooths AIC:", round(mod_sep.statistics_["AIC"], 1))
+print("Factor-smooth AIC:   ", round(mod_fs.statistics_["AIC"], 1))
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+dummies = pd.get_dummies(meuse["ffreq"].astype(str), prefix="ffreq", dtype=float)
+X_sep = pd.concat([meuse[["dist"]], dummies], axis=1)
+y = meuse["copper"]
+mod_sep = LinearGAM(s(0, by=1) + s(0, by=2) + s(0, by=3)).gridsearch(X_sep, y, progress=False)
+
+# Factor codes 0, 1, 2 for the flooding classes
+X_fs = meuse[["dist"]].assign(ffreq_code=meuse["ffreq"] - 1)
+
+# Factor-smooth interaction
+mod_fs = LinearGAM(te(0, 1, dtype=["numerical", "categorical"])).gridsearch(X_fs, y, progress=False)
+
+print("Separate smooths AIC:", round(mod_sep.statistics_["AIC"], 1))
+print("Factor-smooth AIC:   ", round(mod_fs.statistics_["AIC"], 1))
+</script>
+<script type="text/plain" class="test">t = mod_fs.terms[0]
+check(t.istensor and [x.dtype for x in t._terms] == ["numerical", "categorical"], 'Use `te(0, 1, dtype=["numerical", "categorical"])`.')
+__success__ = "Nice! Two ways to let a smooth depend on a category."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p><code>te(0, 1, dtype=["numerical", "categorical"])</code> builds the factor-smooth from columns 0 (dist) and 1 (the ffreq code).</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Which model has the lower AIC here?</p>
+<div class="choice" data-q="q7-3-1">
+<div class="option"><input type="radio" name="q7-3-1" id="q7-3-1-0" value="0" data-correct="1"><label for="q7-3-1-0">Separate smooths</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct, though only by about 5 points. Both models tell a similar story; the factor-smooth version shares one smoothing setup across classes, which helps most when some classes have little data.</div></div>
+<div class="option"><input type="radio" name="q7-3-1" id="q7-3-1-1" value="1"><label for="q7-3-1-1">The factor-smooth interaction</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Check the printed AIC values again: lower is better.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="4" data-key="c7-e4">
+<h2 class="ex-title"><span class="ex-id">4</span><span class="ex-title-text">Plotting pollution under different flooding frequencies</span></h2>
+<div class="ex-content">
+<p>Let's compare the curves of the two models.</p>
+<p><strong>Instructions</strong>
+- Complete the helper function so that it fills the right column for each flooding class, then run the code to plot the predicted copper curve for each class, for both models.</p>
+<div class="codeblock" data-id="07_04">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+dummies = pd.get_dummies(meuse["ffreq"].astype(str), prefix="ffreq", dtype=float)
+X_sep = pd.concat([meuse[["dist"]], dummies], axis=1)
+y = meuse["copper"]
+mod_sep = LinearGAM(s(0, by=1) + s(0, by=2) + s(0, by=3)).gridsearch(X_sep, y, progress=False)
+
+X_fs = meuse[["dist"]].assign(ffreq_code=meuse["ffreq"] - 1)
+mod_fs = LinearGAM(te(0, 1, dtype=["numerical", "categorical"])).gridsearch(X_fs, y, progress=False)
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+d = np.linspace(0, meuse["dist"].max(), 100)
+
+def grid_sep(k):          # k = 1, 2, 3
+    g = np.zeros((100, 4)); g[:, 0] = d; g[:, ___] = 1
+    return g
+
+def grid_fs(k):
+    g = np.zeros((100, 2)); g[:, 0] = d; g[:, 1] = ___
+    return g
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+for ax, model, make, title in [(axes[0], mod_sep, grid_sep, "Separate smooths"),
+                               (axes[1], mod_fs, grid_fs, "Factor-smooth")]:
+    for k in [1, 2, 3]:
+        ax.plot(d, model.predict(make(k)), lw=2, label="ffreq %d" % k)
+    ax.scatter(meuse["dist"], meuse["copper"], s=8, c=meuse["ffreq"], cmap="tab10", vmin=1, vmax=10, alpha=0.6)
+    ax.set_title(title); ax.set_xlabel("dist"); ax.legend()
+axes[0].set_ylabel("copper")
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+dummies = pd.get_dummies(meuse["ffreq"].astype(str), prefix="ffreq", dtype=float)
+X_sep = pd.concat([meuse[["dist"]], dummies], axis=1)
+y = meuse["copper"]
+mod_sep = LinearGAM(s(0, by=1) + s(0, by=2) + s(0, by=3)).gridsearch(X_sep, y, progress=False)
+
+X_fs = meuse[["dist"]].assign(ffreq_code=meuse["ffreq"] - 1)
+mod_fs = LinearGAM(te(0, 1, dtype=["numerical", "categorical"])).gridsearch(X_fs, y, progress=False)
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+d = np.linspace(0, meuse["dist"].max(), 100)
+
+def grid_sep(k):          # k = 1, 2, 3
+    g = np.zeros((100, 4)); g[:, 0] = d; g[:, k] = 1
+    return g
+
+def grid_fs(k):
+    g = np.zeros((100, 2)); g[:, 0] = d; g[:, 1] = k - 1
+    return g
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+for ax, model, make, title in [(axes[0], mod_sep, grid_sep, "Separate smooths"),
+                               (axes[1], mod_fs, grid_fs, "Factor-smooth")]:
+    for k in [1, 2, 3]:
+        ax.plot(d, model.predict(make(k)), lw=2, label="ffreq %d" % k)
+    ax.scatter(meuse["dist"], meuse["copper"], s=8, c=meuse["ffreq"], cmap="tab10", vmin=1, vmax=10, alpha=0.6)
+    ax.set_title(title); ax.set_xlabel("dist"); ax.legend()
+axes[0].set_ylabel("copper")
+</script>
+<script type="text/plain" class="test">check(grid_sep(2)[:, 2].sum() == 100 and grid_sep(2)[:, 1].sum() == 0, "`grid_sep(k)` should set column `k` to 1.")
+check((grid_fs(3)[:, 1] == 2).all(), "`grid_fs(k)` should set column 1 to `k - 1`.")
+__success__ = "Great! Frequently flooded land is the most polluted near the river."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><ul>
+<li>In the separate-smooths model, class <code>k</code> (1, 2 or 3) is switched on by setting column <code>k</code> of the grid to 1.</li>
+<li>In the factor-smooth model, column 1 holds the class code <code>k - 1</code>.</li>
+</ul></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>What do the curves show?</p>
+<div class="choice" data-q="q7-4-1">
+<div class="option"><input type="radio" name="q7-4-1" id="q7-4-1-0" value="0" data-correct="1"><label for="q7-4-1-0">Copper falls with distance from the river in every flooding class, from higher levels where floods are frequent</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes. Land flooded every couple of years receives the most polluted sediment, so its copper levels near the river are the highest.</div></div>
+<div class="option"><input type="radio" name="q7-4-1" id="q7-4-1-1" value="1"><label for="q7-4-1-1">Copper increases with distance from the river</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The curves all start high next to the river and decrease.</div></div>
+<div class="option"><input type="radio" name="q7-4-1" id="q7-4-1-2" value="2"><label for="q7-4-1-2">Flooding frequency makes no difference</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The class 1 curve starts much higher than the others.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise wide" id="5" data-key="c7-e5">
+<h2 class="ex-title"><span class="ex-id">5</span><span class="ex-title-text">Interactions with different scales: Tensors</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Interactions with different scales: Tensors</h1></div><aside class="notes"><p>Our last kind of interaction is between variables measured on different scales. This is what tensor product smooths were designed for.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Isotropic smooths vs tensors</h1>
+<p><img alt="Isotropic and tensor smooths" src="assets/images/tensor-scales.png" /></p></div><aside class="notes"><p>An isotropic smooth, like mgcv's s(x, y), uses a single smoothing parameter: it assumes a change of one unit in x is like a change of one unit in y. That works for spatial coordinates in meters. But for, say, space and elevation, or time and temperature, the units are not comparable. A tensor product smooth has one smoothing parameter per variable, so each can have its own wiggliness.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Tensor syntax</h1>
+<pre><code class="language-python">te(0, 1)                     # two variables
+te(0, 1, n_splines=[10, 5])  # basis functions per variable
+te(0, 1, 2, n_splines=5)     # three variables, 5 x 5 x 5 basis functions
+</code></pre></div><aside class="notes"><p>In pyGAM, te() takes any number of columns. The number of basis functions can be set for each variable with a list, or for all at once. The total number of basis functions is the product, so three-way tensors grow very quickly.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Main effects and interactions</h1>
+<pre><code class="language-python">LinearGAM(te(0, 1) + s(2))                           # additive
+LinearGAM(te(0, 1, 2, n_splines=5))                  # full interaction
+LinearGAM(te(0, 1) + s(2) + te(0, 1, 2, n_splines=5))  # both
+</code></pre></div><aside class="notes"><p>In mgcv, ti() terms separate the interaction from the main effects, so we can ask whether the interaction is needed. pyGAM does not have ti(), but we can compare models with and without interactions using AIC. If adding the interaction lowers the AIC, the effect of one variable really does change with the others.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 4</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="6" data-key="c7-e6">
+<h2 class="ex-title"><span class="ex-id">6</span><span class="ex-title-text">Pollution models with multi-scale interactions</span></h2>
+<div class="ex-content">
+<p>The pattern of cadmium over space may itself change with elevation. Space (in meters, over kilometers) and elevation (a few meters) have very different scales, which is exactly what tensor products handle well: each variable gets its own basis functions and its own smoothing parameter.</p>
+<p><strong>Instructions</strong>
+- Fit a model of <code>cadmium</code> with a three-way tensor product of <code>x</code>, <code>y</code> and <code>elev</code>. To keep it fast, use 5 basis functions per variable: <code>n_splines=5</code>.
+- Print the summary.</p>
+<div class="codeblock" data-id="07_06">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+X = meuse[["x", "y", "elev"]]
+y = meuse["cadmium"]
+
+# Three-way tensor product of x, y and elev
+tensor_mod = LinearGAM(te(___, n_splines=5)).gridsearch(X, y, progress=False)
+
+# Summarize
+tensor_mod.summary()
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+X = meuse[["x", "y", "elev"]]
+y = meuse["cadmium"]
+
+# Three-way tensor product of x, y and elev
+tensor_mod = LinearGAM(te(0, 1, 2, n_splines=5)).gridsearch(X, y, progress=False)
+
+# Summarize
+tensor_mod.summary()
+</script>
+<script type="text/plain" class="test">t = tensor_mod.terms[0]
+check(t.istensor and [x.feature for x in t._terms] == [0, 1, 2], "Use `te(0, 1, 2, n_splines=5)`.")
+check(t.n_coefs == 125, "Use 5 basis functions per variable: `n_splines=5`.")
+__success__ = "Well done! 125 basis functions for one term."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p><code>te(0, 1, 2, n_splines=5)</code> is a tensor product of the first three columns.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>How many basis functions does the three-way tensor have?</p>
+<div class="choice" data-q="q7-6-1">
+<div class="option"><input type="radio" name="q7-6-1" id="q7-6-1-0" value="0"><label for="q7-6-1-0">15</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> That would be 5 + 5 + 5, but tensor products multiply.</div></div>
+<div class="option"><input type="radio" name="q7-6-1" id="q7-6-1-1" value="1" data-correct="1"><label for="q7-6-1-1">125</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right: 5 x 5 x 5 = 125. Tensor products get big quickly, which is why we used fewer basis functions per variable.</div></div>
+<div class="option"><input type="radio" name="q7-6-1" id="q7-6-1-2" value="2"><label for="q7-6-1-2">1000</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> That would be the default of 10 basis functions per variable: 10 x 10 x 10.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="7" data-key="c7-e7">
+<h2 class="ex-title"><span class="ex-id">7</span><span class="ex-title-text">Teasing apart multi-scale interactions</span></h2>
+<div class="ex-content">
+<p>Is the interaction worth it? In R you would split the model into main effects and a pure interaction with <code>ti()</code>. pyGAM has no <code>ti()</code>, but we can still compare three models with AIC:</p>
+<ol>
+<li>additive: <code>te(x, y) + s(elev)</code></li>
+<li>interaction only: <code>te(x, y, elev)</code></li>
+<li>both: <code>te(x, y) + s(elev) + te(x, y, elev)</code></li>
+</ol>
+<p><strong>Instructions</strong>
+- Fit the three models (the first two are done) and print their AIC.</p>
+<div class="codeblock" data-id="07_07">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+X = meuse[["x", "y", "elev"]]
+y = meuse["cadmium"]
+
+mod_add = LinearGAM(te(0, 1) + s(2)).gridsearch(X, y, progress=False)
+mod_int = LinearGAM(te(0, 1, 2, n_splines=5)).gridsearch(X, y, progress=False)
+
+# Main effects plus interaction
+mod_both = LinearGAM(___).gridsearch(X, y, progress=False)
+
+for name, m in [("additive", mod_add), ("interaction", mod_int), ("both", mod_both)]:
+    print("%-12s AIC = %6.1f   EDoF = %5.1f" % (name, m.statistics_["AIC"], m.statistics_["edof"]))
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s, te
+
+meuse = pd.read_csv("data/meuse.csv")
+
+X = meuse[["x", "y", "elev"]]
+y = meuse["cadmium"]
+
+mod_add = LinearGAM(te(0, 1) + s(2)).gridsearch(X, y, progress=False)
+mod_int = LinearGAM(te(0, 1, 2, n_splines=5)).gridsearch(X, y, progress=False)
+
+# Main effects plus interaction
+mod_both = LinearGAM(te(0, 1) + s(2) + te(0, 1, 2, n_splines=5)).gridsearch(X, y, progress=False)
+
+for name, m in [("additive", mod_add), ("interaction", mod_int), ("both", mod_both)]:
+    print("%-12s AIC = %6.1f   EDoF = %5.1f" % (name, m.statistics_["AIC"], m.statistics_["edof"]))
+</script>
+<script type="text/plain" class="test">check(len([t for t in mod_both.terms if not t.isintercept]) == 3, "`mod_both` should be `te(0, 1) + s(2) + te(0, 1, 2, n_splines=5)`.")
+__success__ = "Excellent! The interaction improves the model beyond the main effects."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>The third model adds all the terms: <code>te(0, 1) + s(2) + te(0, 1, 2, n_splines=5)</code>.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Which model has the lowest AIC?</p>
+<div class="choice" data-q="q7-7-1">
+<div class="option"><input type="radio" name="q7-7-1" id="q7-7-1-0" value="0"><label for="q7-7-1-0">The additive model</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> It is better than the interaction-only model, but not the best.</div></div>
+<div class="option"><input type="radio" name="q7-7-1" id="q7-7-1-1" value="1"><label for="q7-7-1-1">The interaction-only model</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> It has the highest AIC of the three.</div></div>
+<div class="option"><input type="radio" name="q7-7-1" id="q7-7-1-2" value="2" data-correct="1"><label for="q7-7-1-2">The model with main effects and the interaction</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. Main effects capture most of the pattern; the interaction adds a smaller adjustment. Because pyGAM's terms are not constrained to be separate like mgcv's <code>ti()</code>, interpret each term of this model with care and focus on its overall predictions.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+</div>
+<nav class="pagination"><a class="btn btn-theme" href="chapter6.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="chapter8.html">Next chapter &#8594;</a></nav>
+</main>
+<footer class="footer">
+<div class="footer-content">
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>This is a free, open source course on fitting, visualizing, understanding, and predicting from Generalized Additive Models in Python. It is a Python adaptation of <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by <a href='https://www.noamross.net/'>Noam Ross</a>, licensed under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. The structure, explanations, datasets and several figures come from his course, which itself grew out of teaching with David Miller, Gavin L. Simpson and Eric J. Pedersen, on a web framework designed by Ines Montani. The text and code were changed to use Python and pyGAM, and the material was reorganised into eight chapters.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request if you find something that could be fixed or improved.</p></section>
+<section class="footer-section"><h2 class="footer-title">About</h2><p>This Python version is maintained by <a href='https://github.com/OmarElMakkaoui'>Omar El Makkaoui</a>. Python runs in your browser through Pyodide, and models are fitted with pyGAM. A few helpers that mirror mgcv functions pyGAM lacks (plot_gam, gam_check, concurvity, vis_gam) live in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p><p><a rel='license' href='https://creativecommons.org/licenses/by/4.0/'><img alt='Creative Commons License CC BY 4.0' src='https://i.creativecommons.org/l/by/4.0/88x31.png' width='88' height='31'/></a></p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://noamross.github.io/gams-in-r-course/">Original R course by Noam Ross</a></li> <li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source Code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>
