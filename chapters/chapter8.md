@@ -5,6 +5,7 @@ description:
 prev: /chapter7
 next: /chapter9
 type: chapter
+locked: true
 id: 8
 ---
 

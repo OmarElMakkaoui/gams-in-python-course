@@ -314,7 +314,11 @@ textarea { width: 100%; min-height: 12rem; font-family: var(--font-code); backgr
 }
 .back-link:hover { background: var(--color-theme); color: var(--color-theme-contrast); border-color: var(--color-theme); }
 .byline { font-family: var(--font-primary); font-size: var(--font-size-sm); color: var(--color-subtle-dark); font-weight: 400; margin-top: .4rem; }
-.byline-inline { font-size: .45em; color: var(--color-subtle-dark); font-weight: 400; font-family: var(--font-primary); white-space: nowrap; }
+.byline-inline { font-size: .6em; color: var(--color-theme); font-weight: 700; font-family: var(--font-primary); white-space: nowrap; text-decoration: none; border-bottom: 2px solid transparent; }
+.byline-inline:hover { border-bottom-color: var(--color-theme); }
+.profile-links { margin: .3rem 0 0; font-size: var(--font-size-sm); font-weight: 700; }
+.profile-links a { color: var(--color-subtle-dark); text-decoration: none; margin: 0 .2rem; }
+.profile-links a:hover { color: var(--color-theme); text-decoration: underline; }
 .chapter-card.locked { cursor: default; opacity: .7; border-style: dashed; }
 .chapter-card.locked:hover { box-shadow: none; }
 .badge { display: inline-block; font-size: var(--font-size-xs); font-weight: 700; padding: .1rem .8rem; border-radius: 999px;

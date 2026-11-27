@@ -335,7 +335,8 @@ def build():
 
     index = f"""<div class="hero">
 <div class="logo">{LOGO_SMALL.replace('width="60" height="40"', 'width="150" height="100"')}
-<h1 class="logo-title">{html.escape(META['title'])} <span class="byline-inline">by {html.escape(META['author'])}</span></h1></div>
+<h1 class="logo-title">{html.escape(META['title'])} <a class="byline-inline" href="{META['authorUrl']}" target="_blank" rel="noopener">by {html.escape(META['author'])}</a></h1>
+<p class="profile-links">{' &middot; '.join('<a href="%s" target="_blank" rel="noopener">%s</a>' % (l['url'], html.escape(l['text'])) for l in META['profiles'])}</p></div>
 <p class="subtitle">{html.escape(META['slogan'])}</p>
 </div>
 <div class="introduction">{META['intro']}</div>
