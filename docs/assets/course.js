@@ -7,7 +7,7 @@
   var ROOT = new URL('../', document.currentScript.src).href;
   var INDEX_URL = window.PYODIDE_INDEX_URL || ('https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/');
   var WHEELS = ['python_utils-4.2.2-py3-none-any.whl', 'progressbar2-4.7.1-py3-none-any.whl', 'pygam-0.12.0-py3-none-any.whl'];
-  var DATA = ['mcycle.csv', 'mpg.csv', 'meuse.csv', 'csale.csv', 'new_credit_data.csv'];
+  var DATA = ['mcycle.csv', 'mpg.csv', 'meuse.csv', 'csale.csv', 'new_credit_data.csv', 'pollution.csv'];
   var STORE = 'gams-in-python:completed';
 
   /* ------------------------------------------------------------ progress */
@@ -340,6 +340,61 @@
       if (n) card.querySelector('.chapter-progress').textContent = n + ' / ' + total + ' completed';
     });
   }
+
+
+  /* ------------------------------------------------------------ theme switch */
+  var THEME_KEY = 'gams-in-python:theme';
+  function currentTheme() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t) return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function setThemeLabel(btn) {
+    var dark = currentTheme() === 'dark';
+    btn.textContent = dark ? '☀ Light' : '☾ Dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  document.querySelectorAll('.theme-toggle').forEach(function (btn) {
+    setThemeLabel(btn);
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (err) { /* storage unavailable */ }
+      setThemeLabel(btn);
+    });
+  });
+
+  /* ------------------------------------------------------------ the wiggly logo joke */
+  // Every click makes the logo wigglier (a smaller smoothing parameter, so to speak), up to a limit.
+  var MAX_WIGGLE = 10, wiggle = 0;
+  function wigglePath(level) {
+    var cycles = 1.25 + 0.8 * level, amp = Math.min(10 + 0.7 * level, 16), pts = [];
+    for (var i = 0; i <= 140; i++) {
+      var x = 3 + 54 * i / 140;
+      var y = 20 - amp * Math.sin(2 * Math.PI * cycles * (i / 140) - 0.35 * Math.PI) * (level ? 1 : 0.9);
+      pts.push((i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2));
+    }
+    return pts.join(' ');
+  }
+  function drawLogos() {
+    document.querySelectorAll('.logo-wiggle path').forEach(function (p) { p.setAttribute('d', wigglePath(wiggle)); });
+  }
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'wiggle-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add('show'); });
+    setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); }, 500); }, 4200);
+  }
+  drawLogos();
+  document.addEventListener('click', function (e) {
+    if (wiggle >= MAX_WIGGLE) return;
+    if (e.target.closest('.codeblock, .CodeMirror, input, label, textarea')) return;
+    wiggle++;
+    drawLogos();
+    if (wiggle === MAX_WIGGLE) toast('λ → 0: maximum wiggliness reached. This logo is now over-fitted. End of the joke.');
+  });
 
   initChapter();
   initIndex();

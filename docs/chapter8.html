@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8 - Logistic GAMs for Classification | Generalized Additive Models in Python</title>
-<meta name="description" content="GAMs are not limited to continuous outcomes. In this last chapter you will model a yes/no outcome, whether a bank customer buys a product, with a logistic GAM, plot effects on the log-odds and probability scales, and predict and explain the behaviour of new customers.">
+<meta name="description" content="GAMs are not limited to continuous outcomes. In this chapter you will model a yes/no outcome, whether a bank customer buys a product, with a logistic GAM, plot effects on the log-odds and probability scales, and predict and explain the behaviour of new customers.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono:500|IBM+Plex+Sans:700|Lato:400,400i,700,700i&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("gams-in-python:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="assets/course.css">
 </head>
 <body>
-<a class="logo-small" href="./" title="Back to the course overview"><svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+<a class="logo-small" href="./" title="Back to the course overview"><svg class="logo-wiggle" viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div class="topbar"><button class="theme-toggle" type="button">Dark</button></div>
 <main class="content">
-<header class="header"><h1 class="title">8 - Logistic GAMs for Classification</h1><div class="chapter-desc-top"><p>GAMs are not limited to continuous outcomes. In this last chapter you will model a yes/no outcome, whether a bank customer buys a product, with a logistic GAM, plot effects on the log-odds and probability scales, and predict and explain the behaviour of new customers.</p></div></header>
+<header class="header"><a class="back-link" href="./">&#8592; All chapters</a><h1 class="title">8 - Logistic GAMs for Classification</h1><div class="chapter-desc-top"><p>GAMs are not limited to continuous outcomes. In this chapter you will model a yes/no outcome, whether a bank customer buys a product, with a logistic GAM, plot effects on the log-odds and probability scales, and predict and explain the behaviour of new customers.</p></div></header>
 <div class="chapter" data-chapter="8">
 <section class="exercise wide" id="1" data-key="c8-e1">
 <h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Types of model outcomes</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
@@ -90,49 +92,44 @@ Number of Samples:                         1779 AIC:                            
 </tbody>
 </table>
 <p><strong>Instructions</strong>
-- Examine the data with <code>.head()</code> and <code>.info()</code>.
-- Fit a logistic GAM predicting <code>purchase</code> from a smooth of <code>mortgage_age</code> with <code>LogisticGAM</code>.
-- Print the predicted probability of purchase for a customer with a median mortgage age.</p>
+- Fit <code>log_mod</code>, a logistic GAM of <code>purchase</code> with a smooth of <code>mortgage_age</code> and automatic smoothing.
+- Build <code>typical</code>, a one-row input holding the median mortgage age, and print the model's probability of purchase for it.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LogisticGAM.html" target="_blank" rel="noopener"><code>LogisticGAM</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.gridsearch" target="_blank" rel="noopener"><code>gridsearch</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LogisticGAM.html#pygam.pygam.LogisticGAM.predict_proba" target="_blank" rel="noopener"><code>predict_proba</code></a></p>
 <div class="codeblock" data-id="08_02">
 <script type="text/plain" class="src">import pandas as pd
 from pygam import LogisticGAM, s
 
 csale = pd.read_csv("data/csale.csv")
-
-# Examine the data
 print(csale.head())
 csale.info()
 
-# Fit a logistic model of purchase as a smooth of mortgage_age
 X = csale[["mortgage_age"]]
 y = csale["purchase"]
-log_mod = ___(s(0)).gridsearch(X, y, progress=False)
+log_mod = ___
 
-# Probability of purchase at the median mortgage age
-typical = [[csale["mortgage_age"].median()]]
-log_mod.___(typical)
+typical = ___
+___
 </script>
 <script type="text/plain" class="solution">import pandas as pd
 from pygam import LogisticGAM, s
 
 csale = pd.read_csv("data/csale.csv")
-
-# Examine the data
 print(csale.head())
 csale.info()
 
-# Fit a logistic model of purchase as a smooth of mortgage_age
 X = csale[["mortgage_age"]]
 y = csale["purchase"]
 log_mod = LogisticGAM(s(0)).gridsearch(X, y, progress=False)
 
-# Probability of purchase at the median mortgage age
 typical = [[csale["mortgage_age"].median()]]
 log_mod.predict_proba(typical)
 </script>
 <script type="text/plain" class="test">from pygam import LogisticGAM as _L
-check(isinstance(log_mod, _L), "Fit `log_mod` with `LogisticGAM`.")
-check("predict_proba" in __code__, "Use `predict_proba()` to get the probability.")
+check(isinstance(log_mod, _L), "`log_mod` should be a logistic GAM, not a linear one.")
+check(len([t for t in log_mod.terms if not t.isintercept]) == 1, "`log_mod` needs a single smooth of `mortgage_age`.")
+import numpy as _np
+check(abs(float(_np.ravel(_np.asarray(typical, dtype=float))[0]) - csale["mortgage_age"].median()) < 1e-9, "`typical` should hold the median mortgage age, as a 2-D input (one row, one column).")
+check("predict_proba" in __code__, "Ask the model for a probability, not a class.")
 __success__ = "Well done! Your first logistic GAM."
 </script>
 
@@ -143,8 +140,8 @@ __success__ = "Well done! Your first logistic GAM."
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
 <div class="hint-content" hidden><ul>
-<li>Use <code>LogisticGAM</code> instead of <code>LinearGAM</code>: <code>LogisticGAM(s(0)).gridsearch(X, y)</code>.</li>
-<li><code>predict_proba()</code> returns probabilities of the outcome 1.</li>
+<li>The model class changes, but the term syntax and the fitting method are the same as for <code>LinearGAM</code>.</li>
+<li>pyGAM expects a 2-D input even for a single customer. A method that returns a class (0 or 1) is not what you want here.</li>
 </ul></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
@@ -162,42 +159,38 @@ __success__ = "Well done! Your first logistic GAM."
 <div class="ex-content">
 <p>Now fit a model with a smooth for every variable.</p>
 <p><strong>Instructions</strong>
-- Fit a logistic GAM of <code>purchase</code> with smooths of all seven variables.
-- Print the summary.</p>
+- Fit <code>log_mod2</code>, a logistic GAM of <code>purchase</code> with a smooth of each of the seven variables in <code>X</code>, with automatic smoothing.
+- Print its summary.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LogisticGAM.html" target="_blank" rel="noopener"><code>LogisticGAM</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.gridsearch" target="_blank" rel="noopener"><code>gridsearch</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.summary" target="_blank" rel="noopener"><code>summary</code></a></p>
 <div class="codeblock" data-id="08_03">
 <script type="text/plain" class="src">import pandas as pd
 from pygam import LogisticGAM, s
 
 csale = pd.read_csv("data/csale.csv")
-
 cols = ["n_acts", "bal_crdt_ratio", "avg_prem_balance", "retail_crdt_ratio",
         "avg_fin_balance", "mortgage_age", "cred_limit"]
 X = csale[cols]
 y = csale["purchase"]
 
-# Fit a logistic model with a smooth of each variable
-log_mod2 = LogisticGAM(___).gridsearch(X, y, progress=False)
-
-# View the summary
-log_mod2.summary()
+log_mod2 = ___
+___
 </script>
 <script type="text/plain" class="solution">import pandas as pd
 from pygam import LogisticGAM, s
 
 csale = pd.read_csv("data/csale.csv")
-
 cols = ["n_acts", "bal_crdt_ratio", "avg_prem_balance", "retail_crdt_ratio",
         "avg_fin_balance", "mortgage_age", "cred_limit"]
 X = csale[cols]
 y = csale["purchase"]
 
-# Fit a logistic model with a smooth of each variable
 log_mod2 = LogisticGAM(s(0) + s(1) + s(2) + s(3) + s(4) + s(5) + s(6)).gridsearch(X, y, progress=False)
-
-# View the summary
 log_mod2.summary()
 </script>
-<script type="text/plain" class="test">check(sorted(t.feature for t in log_mod2.terms if not t.isintercept) == list(range(7)), "Include a smooth for each of the 7 columns: `s(0) + s(1) + ... + s(6)`.")
+<script type="text/plain" class="test">from pygam import LogisticGAM as _L
+check(isinstance(log_mod2, _L), "`log_mod2` should be a logistic GAM.")
+check(sorted(t.feature for t in log_mod2.terms if not t.isintercept) == list(range(7)), "`log_mod2` needs one smooth for each of the 7 columns of `X`.")
+check("summary()" in __code__, "Print the model summary to read the p-values.")
 __success__ = "Great! Now find the terms without significance codes."
 </script>
 
@@ -207,7 +200,7 @@ __success__ = "Great! Now find the terms without significance codes."
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><p>With seven columns in <code>X</code>, the terms are <code>s(0) + s(1) + s(2) + s(3) + s(4) + s(5) + s(6)</code>.</p></div>
+<div class="hint-content" hidden><p>Terms refer to columns of <code>X</code> by position, and terms are added together with <code>+</code>.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Which variables do <strong>not</strong> have a significant effect (p &gt; 0.05) on purchase probability?</p>
@@ -247,32 +240,34 @@ plot_gam(log_mod2, X, trans=expit)
 <div class="ex-content">
 <p>Let's plot the effects of the purchase model. By default, partial effects of a logistic GAM are on the <strong>log-odds</strong> scale. Transforming them with the logistic function <code>expit</code> (from <code>scipy.special</code>, like <code>plogis</code> in R) puts them on the probability scale, and <code>shift=True</code> centers them on the average prediction so the y axis is a real probability.</p>
 <p><strong>Instructions</strong>
-- Plot the model on the log-odds scale.
-- Plot it on the probability scale, with <code>trans=expit</code> and <code>shift=True</code>.</p>
+- Plot all partial effects of <code>log_mod2</code> on the log-odds scale.
+- Plot them again on the probability scale, centered on the average prediction.</p>
+<p class="refs">Reference: <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>plot_gam</code></a> <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.expit.html" target="_blank" rel="noopener"><code>expit</code></a></p>
 <div class="codeblock" data-id="08_05">
 <script type="text/plain" class="src">from scipy.special import expit
 from gamtools import plot_gam
-# log_mod2, X and y are ready for you
+# log_mod2, X and y are already in your workspace
 
-# Plot on the log-odds scale
-plot_gam(log_mod2, ___)
+# Log-odds scale
+___
 
-# Plot on the probability scale, shifted to the average prediction
-plot_gam(log_mod2, X, trans=___, shift=___)
+# Probability scale, centered on the average prediction
+___
 </script>
 <script type="text/plain" class="solution">from scipy.special import expit
 from gamtools import plot_gam
-# log_mod2, X and y are ready for you
+# log_mod2, X and y are already in your workspace
 
-# Plot on the log-odds scale
+# Log-odds scale
 plot_gam(log_mod2, X)
 
-# Plot on the probability scale, shifted to the average prediction
+# Probability scale, centered on the average prediction
 plot_gam(log_mod2, X, trans=expit, shift=True)
 </script>
 <script type="text/plain" class="test">c = __code__.replace(" ", "")
-check("trans=expit" in c, "Use `trans=expit` for the probability scale.")
-check("shift=True" in c, "Use `shift=True` to center on the average prediction.")
+check(c.count("plot_gam(log_mod2") >= 2, "Make two plots of `log_mod2`.")
+check("trans=expit" in c, "The second plot needs the logistic function as its transformation.")
+check("shift=True" in c, "Center the probability-scale plot on the average prediction.")
 __success__ = "Nice! Probabilities are much easier to explain than log-odds."
 </script>
 <script type="text/plain" class="setup">import pandas as pd
@@ -294,10 +289,7 @@ log_mod2 = LogisticGAM(s(0) + s(1) + s(2) + s(3) + s(4) + s(5) + s(6), lam=63.09
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><ul>
-<li><code>plot_gam(log_mod2, X)</code> plots on the log-odds scale.</li>
-<li><code>plot_gam(log_mod2, X, trans=expit, shift=True)</code> plots on the probability scale.</li>
-</ul></div>
+<div class="hint-content" hidden><p>Read the signature of <code>plot_gam()</code>: one argument transforms the y axis, another adds the average linear predictor.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>On the probability scale, how does the number of credit accounts (<code>n_acts</code>) affect purchase probability?</p>
@@ -348,35 +340,33 @@ log_mod2.predict(X_new)             # 0/1 classification
 <div class="ex-content">
 <p>The bank has data on seven new customers, in <code>new_credit_data</code>. Let's predict how likely each of them is to purchase, with a confidence interval.</p>
 <p><strong>Instructions</strong>
-- Predict the purchase probability of each new customer with <code>predict_proba()</code>.
-- Compute 95% confidence intervals with <code>confidence_intervals()</code>.</p>
+- Compute <code>prob</code>, the purchase probability of each new customer.
+- Compute <code>ci</code>, a 95% confidence interval for each of those probabilities.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LogisticGAM.html#pygam.pygam.LogisticGAM.predict_proba" target="_blank" rel="noopener"><code>predict_proba</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.confidence_intervals" target="_blank" rel="noopener"><code>confidence_intervals</code></a></p>
 <div class="codeblock" data-id="08_07">
-<script type="text/plain" class="src"># log_mod2 is ready; load the new customers with the same columns
+<script type="text/plain" class="src"># log_mod2 and cols are already in your workspace
 new_credit_data = pd.read_csv("data/new_credit_data.csv")
 X_new = new_credit_data[cols]
 
-# Predicted probabilities
-prob = log_mod2.___(X_new)
-
-# 95% confidence intervals
-ci = log_mod2.___(X_new, width=0.95)
+prob = ___
+ci = ___
 
 pd.DataFrame({"prob": prob, "lower": ci[:, 0], "upper": ci[:, 1]}).round(3)
 </script>
-<script type="text/plain" class="solution"># log_mod2 is ready; load the new customers with the same columns
+<script type="text/plain" class="solution"># log_mod2 and cols are already in your workspace
 new_credit_data = pd.read_csv("data/new_credit_data.csv")
 X_new = new_credit_data[cols]
 
-# Predicted probabilities
 prob = log_mod2.predict_proba(X_new)
-
-# 95% confidence intervals
 ci = log_mod2.confidence_intervals(X_new, width=0.95)
 
 pd.DataFrame({"prob": prob, "lower": ci[:, 0], "upper": ci[:, 1]}).round(3)
 </script>
-<script type="text/plain" class="test">check(len(prob) == 7 and 0 <= min(prob) and max(prob) <= 1, "`prob` should hold the 7 probabilities from `predict_proba()`.")
-check(ci.shape == (7, 2), "`ci` should come from `confidence_intervals(X_new, width=0.95)`.")
+<script type="text/plain" class="test">import numpy as _np
+check(len(prob) == 7 and 0 <= min(prob) and max(prob) <= 1, "`prob` should hold one purchase probability per new customer.")
+check(_np.allclose(prob, log_mod2.predict_proba(X_new)), "`prob` should be the model's predicted probabilities for `X_new`.")
+check(_np.shape(ci) == (7, 2), "`ci` should have one row per customer, with lower and upper bounds.")
+check(_np.allclose(ci, log_mod2.confidence_intervals(X_new, width=0.95)), "`ci` should be a 95% interval.")
 __success__ = "Well done! Predictions with honest uncertainty."
 </script>
 <script type="text/plain" class="setup">import pandas as pd
@@ -398,10 +388,7 @@ log_mod2 = LogisticGAM(s(0) + s(1) + s(2) + s(3) + s(4) + s(5) + s(6), lam=63.09
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><ul>
-<li><code>log_mod2.predict_proba(X_new)</code>.</li>
-<li><code>log_mod2.confidence_intervals(X_new, width=0.95)</code> returns the lower and upper bounds as two columns.</li>
-</ul></div>
+<div class="hint-content" hidden><p>The interval method returns one row per customer and two columns. Check its <code>width</code> argument.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Which new customer is the most likely to purchase?</p>
@@ -418,49 +405,48 @@ log_mod2 = LogisticGAM(s(0) + s(1) + s(2) + s(3) + s(4) + s(5) + s(6), lam=63.09
 <div class="ex-content">
 <p>Because GAMs are additive, we can explain any prediction: the log-odds of a customer is the sum of the contribution of each term. pyGAM's <code>partial_dependence()</code> gives the contribution of one term for given data, like <code>predict(type = "terms")</code> in R.</p>
 <p><strong>Instructions</strong>
-- Compute the contribution of each term for the new customer 1 (<code>X_new.iloc[[1]]</code>).
+- Compute <code>contrib</code>, a list with one value per term: the contribution of that term for customer 1 (<code>customer</code>), minus its average contribution over the training data <code>X</code>.
 - Run the code to draw the contributions as a bar chart.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.partial_dependence" target="_blank" rel="noopener"><code>partial_dependence</code></a></p>
 <div class="codeblock" data-id="08_08">
-<script type="text/plain" class="src">import numpy as np
-import matplotlib.pyplot as plt
+<script type="text/plain" class="src">import matplotlib.pyplot as plt
+# log_mod2, X and cols are already in your workspace
 
 new_credit_data = pd.read_csv("data/new_credit_data.csv")
 X_new = new_credit_data[cols]
 customer = X_new.iloc[[1]]
 
-# Contribution of each term for this customer, compared with the average customer
-contrib = []
-for i in range(7):
-    this = log_mod2.partial_dependence(term=i, X=___)[0]
-    average = log_mod2.partial_dependence(term=i, X=X).mean()
-    contrib.append(this - average)
+# One value per term: how far this customer's contribution is
+# from the average contribution over the training data
+contrib = ___
 
-plt.barh(cols, contrib, color=["#ec625D" if c > 0 else "#4876d6" for c in contrib])
+plt.barh(cols, contrib, color=["#d9822b" if c > 0 else "#1d7a72" for c in contrib])
 plt.axvline(0, color="k", lw=1)
 plt.xlabel("change in log-odds of purchase vs. average customer")
 pd.Series(contrib, index=cols).round(2)
 </script>
-<script type="text/plain" class="solution">import numpy as np
-import matplotlib.pyplot as plt
+<script type="text/plain" class="solution">import matplotlib.pyplot as plt
+# log_mod2, X and cols are already in your workspace
 
 new_credit_data = pd.read_csv("data/new_credit_data.csv")
 X_new = new_credit_data[cols]
 customer = X_new.iloc[[1]]
 
-# Contribution of each term for this customer, compared with the average customer
-contrib = []
-for i in range(7):
-    this = log_mod2.partial_dependence(term=i, X=customer)[0]
-    average = log_mod2.partial_dependence(term=i, X=X).mean()
-    contrib.append(this - average)
+# One value per term: how far this customer's contribution is
+# from the average contribution over the training data
+contrib = [log_mod2.partial_dependence(term=i, X=customer)[0]
+           - log_mod2.partial_dependence(term=i, X=X).mean()
+           for i in range(7)]
 
-plt.barh(cols, contrib, color=["#ec625D" if c > 0 else "#4876d6" for c in contrib])
+plt.barh(cols, contrib, color=["#d9822b" if c > 0 else "#1d7a72" for c in contrib])
 plt.axvline(0, color="k", lw=1)
 plt.xlabel("change in log-odds of purchase vs. average customer")
 pd.Series(contrib, index=cols).round(2)
 </script>
-<script type="text/plain" class="test">check(len(contrib) == 7, "Compute one contribution per term.")
-check(int(np.argmax(contrib)) == 0, "Use the customer's data: `X=customer`.")
+<script type="text/plain" class="test">import numpy as _np
+_ref = [log_mod2.partial_dependence(term=i, X=customer)[0] - log_mod2.partial_dependence(term=i, X=X).mean() for i in range(7)]
+check(len(contrib) == 7, "Compute one contribution per term (7 terms).")
+check(_np.allclose(contrib, _ref, atol=1e-6), "Each value is the customer's partial dependence for that term minus the mean partial dependence over `X`.")
 __success__ = "Excellent! You can explain exactly why the model rates this customer highly."
 </script>
 <script type="text/plain" class="setup">import pandas as pd
@@ -482,7 +468,7 @@ log_mod2 = LogisticGAM(s(0) + s(1) + s(2) + s(3) + s(4) + s(5) + s(6), lam=63.09
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><p><code>log_mod2.partial_dependence(term=i, X=customer)</code> gives the contribution of term <code>i</code>. Loop over <code>range(7)</code>.</p></div>
+<div class="hint-content" hidden><p>Terms are numbered 0 to 6. A list comprehension over the term index keeps it to one expression.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Which variable pushes customer 1's purchase probability up the most, compared with an average customer?</p>
@@ -519,27 +505,26 @@ PoissonGAM(s(0) + s(1)).gridsearch(X, counts)
 <li>Cyclic smooths: <code>s(0, basis="cp")</code> for seasons or angles</li>
 <li>Prediction intervals: <code>gam.prediction_intervals(X)</code></li>
 <li>In R: mgcv, with REML, <code>ti()</code>, random effects and much more</li>
-</ul></div><aside class="notes"><p>pyGAM can also force a smooth to be monotonic or concave, fit cyclic smooths for seasons or angles, and compute prediction intervals for new observations. For the most complete GAM toolkit, R's mgcv package remains the reference, and Noam Ross's original course, GAMs in R, is a great next step.</p></aside></section>
+</ul></div><aside class="notes"><p>pyGAM can also force a smooth to be monotonic or concave, fit cyclic smooths for seasons or angles, and compute prediction intervals for new observations. For the most complete GAM toolkit, R's mgcv package remains the reference.</p></aside></section>
 <section class="slide" hidden><div class="slide-body"><h1>Resources</h1>
 <ul>
-<li><a href="https://noamross.github.io/gams-in-r-course/">GAMs in R</a>, the course this one is based on (Noam Ross)</li>
 <li><a href="https://pygam.readthedocs.io/">pyGAM documentation</a></li>
 <li>Simon Wood, <em>Generalized Additive Models: An Introduction with R</em></li>
-<li><a href="https://doi.org/10.7717/peerj.6876">Hierarchical GAMs in ecology</a>, Pedersen, Miller, Simpson &amp; Ross (2019)</li>
-</ul></div><aside class="notes"><p>Here are some resources to continue learning. Thanks for taking this course!</p></aside></section>
+<li>Hastie &amp; Tibshirani, <em>Generalized Additive Models</em> (1990)</li>
+</ul></div><aside class="notes"><p>Here are some resources to continue learning. In the last chapter, we will use the additive structure of GAMs for one very practical task: removing unwanted effects from data.</p></aside></section>
 </div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 5</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
 <div class="deck-notes"></div></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
 </section>
 </div>
-<nav class="pagination"><a class="btn btn-theme" href="chapter7.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="./">Back to overview</a></nav>
+<nav class="pagination"><a class="btn btn-theme" href="chapter5.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="chapter9.html">Next chapter &#8594;</a></nav>
 </main>
 <footer class="footer">
 <div class="footer-content">
-<section class="footer-section"><h2 class="footer-title">About this course</h2><p>This is a free, open source course on fitting, visualizing, understanding, and predicting from Generalized Additive Models in Python. It is a Python adaptation of <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by <a href='https://www.noamross.net/'>Noam Ross</a>, licensed under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. The structure, explanations, datasets and several figures come from his course, which itself grew out of teaching with David Miller, Gavin L. Simpson and Eric J. Pedersen, on a web framework designed by Ines Montani. The text and code were changed to use Python and pyGAM, and the material was reorganised into eight chapters.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request if you find something that could be fixed or improved.</p></section>
-<section class="footer-section"><h2 class="footer-title">About</h2><p>This Python version is maintained by <a href='https://github.com/OmarElMakkaoui'>Omar El Makkaoui</a>. Python runs in your browser through Pyodide, and models are fitted with pyGAM. A few helpers that mirror mgcv functions pyGAM lacks (plot_gam, gam_check, concurvity, vis_gam) live in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p><p><a rel='license' href='https://creativecommons.org/licenses/by/4.0/'><img alt='Creative Commons License CC BY 4.0' src='https://i.creativecommons.org/l/by/4.0/88x31.png' width='88' height='31'/></a></p></section>
-<ul class="footer-links"><li class="footer-link"><a href="https://noamross.github.io/gams-in-r-course/">Original R course by Noam Ross</a></li> <li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source Code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>I made this course to illustrate my guide on GAMs. I chose Python because it is the language most people are familiar with.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request.</p></section>
+<section class="footer-section"><h2 class="footer-title">Credits</h2><p>Adapted from <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by Noam Ross, under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. Python runs in your browser with <a href='https://pyodide.org'>Pyodide</a>; models are fitted with <a href='https://github.com/dswah/pyGAM'>pyGAM</a>, plus a few helpers in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
 </div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>

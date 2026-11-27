@@ -1,9 +1,9 @@
 ---
 title: '8 - Logistic GAMs for Classification'
 description:
-  'GAMs are not limited to continuous outcomes. In this last chapter you will model a yes/no outcome, whether a bank customer buys a product, with a logistic GAM, plot effects on the log-odds and probability scales, and predict and explain the behaviour of new customers.'
+  'GAMs are not limited to continuous outcomes. In this chapter you will model a yes/no outcome, whether a bank customer buys a product, with a logistic GAM, plot effects on the log-odds and probability scales, and predict and explain the behaviour of new customers.'
 prev: /chapter7
-next: null
+next: /chapter9
 type: chapter
 id: 8
 ---
@@ -30,14 +30,13 @@ Let's fit some logistic GAMs to the `csale` data, which describes customers of a
 | `cred_limit` | credit limit |
 
 **Instructions**
-- Examine the data with `.head()` and `.info()`.
-- Fit a logistic GAM predicting `purchase` from a smooth of `mortgage_age` with `LogisticGAM`.
-- Print the predicted probability of purchase for a customer with a median mortgage age.
+- Fit `log_mod`, a logistic GAM of `purchase` with a smooth of `mortgage_age` and automatic smoothing.
+- Build `typical`, a one-row input holding the median mortgage age, and print the model's probability of purchase for it.
 
-<codeblock id="08_02">
+<codeblock id="08_02" refs="LogisticGAM s gridsearch predict_proba">
 
-- Use `LogisticGAM` instead of `LinearGAM`: `LogisticGAM(s(0)).gridsearch(X, y)`.
-- `predict_proba()` returns probabilities of the outcome 1.
+- The model class changes, but the term syntax and the fitting method are the same as for `LinearGAM`.
+- pyGAM expects a 2-D input even for a single customer. A method that returns a class (0 or 1) is not what you want here.
 
 </codeblock>
 
@@ -68,12 +67,12 @@ That is the probability of *not* purchasing.
 Now fit a model with a smooth for every variable.
 
 **Instructions**
-- Fit a logistic GAM of `purchase` with smooths of all seven variables.
-- Print the summary.
+- Fit `log_mod2`, a logistic GAM of `purchase` with a smooth of each of the seven variables in `X`, with automatic smoothing.
+- Print its summary.
 
-<codeblock id="08_03">
+<codeblock id="08_03" refs="LogisticGAM s gridsearch summary">
 
-With seven columns in `X`, the terms are `s(0) + s(1) + s(2) + s(3) + s(4) + s(5) + s(6)`.
+Terms refer to columns of `X` by position, and terms are added together with `+`.
 
 </codeblock>
 
@@ -111,13 +110,12 @@ Look for the terms without a significance code.
 Let's plot the effects of the purchase model. By default, partial effects of a logistic GAM are on the **log-odds** scale. Transforming them with the logistic function `expit` (from `scipy.special`, like `plogis` in R) puts them on the probability scale, and `shift=True` centers them on the average prediction so the y axis is a real probability.
 
 **Instructions**
-- Plot the model on the log-odds scale.
-- Plot it on the probability scale, with `trans=expit` and `shift=True`.
+- Plot all partial effects of `log_mod2` on the log-odds scale.
+- Plot them again on the probability scale, centered on the average prediction.
 
-<codeblock id="08_05">
+<codeblock id="08_05" refs="plot_gam expit">
 
-- `plot_gam(log_mod2, X)` plots on the log-odds scale.
-- `plot_gam(log_mod2, X, trans=expit, shift=True)` plots on the probability scale.
+Read the signature of `plot_gam()`: one argument transforms the y axis, another adds the average linear predictor.
 
 </codeblock>
 
@@ -170,13 +168,12 @@ Correct. The rug at the bottom of the plot shows few data points at high balance
 The bank has data on seven new customers, in `new_credit_data`. Let's predict how likely each of them is to purchase, with a confidence interval.
 
 **Instructions**
-- Predict the purchase probability of each new customer with `predict_proba()`.
-- Compute 95% confidence intervals with `confidence_intervals()`.
+- Compute `prob`, the purchase probability of each new customer.
+- Compute `ci`, a 95% confidence interval for each of those probabilities.
 
-<codeblock id="08_07">
+<codeblock id="08_07" refs="predict_proba confidence_intervals">
 
-- `log_mod2.predict_proba(X_new)`.
-- `log_mod2.confidence_intervals(X_new, width=0.95)` returns the lower and upper bounds as two columns.
+The interval method returns one row per customer and two columns. Check its `width` argument.
 
 </codeblock>
 
@@ -207,12 +204,12 @@ Customer 2 has one of the lowest probabilities, about 0.05.
 Because GAMs are additive, we can explain any prediction: the log-odds of a customer is the sum of the contribution of each term. pyGAM's `partial_dependence()` gives the contribution of one term for given data, like `predict(type = "terms")` in R.
 
 **Instructions**
-- Compute the contribution of each term for the new customer 1 (`X_new.iloc[[1]]`).
+- Compute `contrib`, a list with one value per term: the contribution of that term for customer 1 (`customer`), minus its average contribution over the training data `X`.
 - Run the code to draw the contributions as a bar chart.
 
-<codeblock id="08_08">
+<codeblock id="08_08" refs="partial_dependence">
 
-`log_mod2.partial_dependence(term=i, X=customer)` gives the contribution of term `i`. Loop over `range(7)`.
+Terms are numbered 0 to 6. A list comprehension over the term index keeps it to one expression.
 
 </codeblock>
 

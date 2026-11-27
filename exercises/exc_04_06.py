@@ -1,23 +1,19 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 from pygam import LinearGAM, s, l
+from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-import matplotlib.pyplot as plt
 gam_mod = LinearGAM(s(0)).gridsearch(X, y, progress=False)
 
-# Grid of times
-XX = gam_mod.___(term=0)
+XX = ___
+pdep, ci = ___
+partial_res = ___
 
-# Partial effect and 95% confidence interval
-pdep, ci = gam_mod.partial_dependence(term=0, X=XX, width=___)
-
-# Partial residuals: data minus everything except this term
-partial_res = y - gam_mod.predict(X) + gam_mod.partial_dependence(term=0, X=X)
-
-plt.fill_between(XX[:, 0], ci[:, 0], ci[:, 1], color="#ec625D", alpha=0.3)
+plt.fill_between(XX[:, 0], ci[:, 0], ci[:, 1], alpha=0.3)
 plt.plot(XX[:, 0], pdep, color="k", lw=2)
 plt.scatter(mcycle["times"], partial_res, facecolors="none", edgecolors="grey", s=14)
 plt.xlabel("times"); plt.ylabel("s(times)")

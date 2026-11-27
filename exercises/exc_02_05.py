@@ -1,15 +1,14 @@
 import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Let pyGAM choose the smoothing parameter
-gam_mod = LinearGAM(s(0)).___(X, y, progress=False)
+gam_mod = ___
 
-print("Chosen lam:", gam_mod.lam)
-print("EDoF:", round(gam_mod.statistics_["edof"], 1))
-
+print("Chosen lam:", ___)
+print("EDoF:", ___)
 plot_gam(gam_mod, X, y, residuals=True)

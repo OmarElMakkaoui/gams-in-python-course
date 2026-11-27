@@ -20,13 +20,12 @@ id: 4
 Let's look at the summary of a model of **highway** fuel efficiency (`hw_mpg`) with smooths of `weight`, `rpm`, `price`, `comp_ratio` (compression ratio) and `width`.
 
 **Instructions**
-- Fit the model with `gridsearch()`.
-- Print the model summary with `.summary()`.
-- Then answer the question below.
+- Fit `mod_hwy` with a smooth of each column of `X`, choosing smoothing automatically.
+- Print the model summary, then answer the question below.
 
-<codeblock id="04_02">
+<codeblock id="04_02" refs="LinearGAM gridsearch summary">
 
-The summary of a fitted model is printed by `mod_hwy.summary()`.
+pyGAM models have a method that prints a summary table.
 
 </codeblock>
 
@@ -56,7 +55,7 @@ The compression ratio smooth has only about 2 EDoF: it is almost a straight line
 
 Using the same model summary (it is printed again for you), look at the **P > x** column and the significance codes.
 
-<codeblock id="04_03">
+<codeblock id="04_03" refs="summary">
 
 Terms with a p-value above 0.05 have no significance code (no `*`).
 
@@ -89,13 +88,12 @@ Significance and linearity are different things! The compression ratio effect is
 Is the extra flexibility of a GAM worth it? A common way to compare models is the **AIC** (Akaike Information Criterion). It rewards a good fit but penalizes complexity, and **lower is better**. pyGAM stores it in `statistics_["AIC"]`.
 
 **Instructions**
-- Fit a linear model (`l(0)`) and a GAM (`s(0)`, with `gridsearch()`) to the motorcycle data.
+- Fit a linear model `lm_mod` and a GAM `gam_mod` (with automatic smoothing) to the motorcycle data.
 - Print the AIC and the pseudo R-squared of both models.
 
-<codeblock id="04_04">
+<codeblock id="04_04" refs="l s gridsearch statistics_">
 
-- `lm_mod.statistics_["AIC"]` and `gam_mod.statistics_["AIC"]`.
-- The pseudo R-squared is `statistics_["pseudo_r2"]["explained_deviance"]`.
+Both numbers are in `statistics_`.
 
 </codeblock>
 
@@ -133,14 +131,14 @@ Both models are fitted to the same data with the same response, so their AIC val
 Before using the `plot_gam()` helper again, let's build a partial effect plot by hand. pyGAM's `partial_dependence()` method returns the effect of one term along a grid of values, plus a confidence interval when you pass `width=0.95`.
 
 **Instructions**
-- Create a grid of `times` with `generate_X_grid(term=0)`.
-- Compute the partial effect and its 95% confidence interval with `partial_dependence()`.
-- Draw the curve, the shaded interval, and the partial residuals.
+- Create `XX`, a grid of `times` values for the smooth term.
+- Compute the partial effect `pdep` on the grid and its 95% confidence interval `ci`.
+- Compute `partial_res`: the residuals of the model plus the term's effect at each data point.
 
-<codeblock id="04_06">
+<codeblock id="04_06" refs="generate_X_grid partial_dependence predict fill_between">
 
-- `pdep, ci = gam_mod.partial_dependence(term=0, X=XX, width=0.95)`.
-- `ci[:, 0]` is the lower and `ci[:, 1]` the upper bound, ready for `plt.fill_between()`.
+- `partial_dependence()` returns a confidence interval when you give it a `width`.
+- The residuals are `y` minus the model's predictions.
 
 </codeblock>
 
@@ -163,16 +161,15 @@ Correct. Uncertainty grows where data are sparse, especially at the ends of the 
 
 <exercise id="7" title="Plotting multiple auto performance variables">
 
-Now we'll plot several terms of a multivariate model with `plot_gam()`. Its `terms` argument selects which terms to draw, by position, like `select` in R's `plot.gam()`.
+Now we'll plot several terms of a multivariate model with `plot_gam()`, which can also draw a subset of terms, like `select` in R's `plot.gam()`.
 
 **Instructions**
 - Plot all terms of `mod_hwy` with partial residuals.
-- Then plot only the third term, `price` (term number 2).
+- Then plot only the `price` term, with partial residuals.
 
-<codeblock id="04_07">
+<codeblock id="04_07" refs="plot_gam">
 
-- `plot_gam(mod, X, y, residuals=True)` plots every term.
-- `plot_gam(mod, X, y, terms=[2])` plots just term 2.
+Read the docstring of `plot_gam()` in `gamtools.py`: one argument selects terms by position.
 
 </codeblock>
 
@@ -183,15 +180,15 @@ Now we'll plot several terms of a multivariate model with `plot_gam()`. Its `ter
 `plot_gam()` can also change how uncertainty is shown:
 
 - `shade=False` draws the confidence interval as dashed lines instead of a shaded area.
-- `shift=True` adds the model intercept, so the y axis shows actual highway mpg instead of a centered effect.
+- `shift=True` adds the average prediction, so the y axis shows highway mpg instead of an effect centered on zero.
 
 **Instructions**
-- Plot the `weight` effect (term 0) with a dashed confidence interval.
-- Plot it again with a shaded interval, shifted by the intercept.
+- Plot only the `weight` effect with a dashed confidence interval.
+- Plot it again with a shaded interval, on the scale of highway mpg.
 
-<codeblock id="04_08">
+<codeblock id="04_08" refs="plot_gam">
 
-Combine arguments: `plot_gam(mod_hwy, X, y, terms=[0], shade=True, shift=True)`.
+All the options are arguments of `plot_gam()`.
 
 </codeblock>
 

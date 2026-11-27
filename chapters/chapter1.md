@@ -17,40 +17,37 @@ id: 1
 
 <exercise id="2" title="How the exercises work">
 
-Every exercise in this course has a code box like the one below. The code is real Python, and it runs **inside your browser**: press **Run Code** (or **Shift + Enter** inside the box) and the result appears in the dark **OUTPUT** panel, including plots.
+Every exercise has a code box like the one below. The code is real Python and it runs **inside your browser**: press **Run Code** (or **Shift + Enter** in the box) and the result appears in the **OUTPUT** panel, plots included. The first run takes about 20 seconds while your browser loads Python, numpy, pandas, matplotlib and pyGAM; after that, runs are fast.
 
-The first run takes about 20 seconds because your browser downloads Python, numpy, pandas, matplotlib and [pyGAM](https://github.com/dswah/pyGAM). After that, runs are fast.
+Replace each `___` with your own code. **Submit** checks your answer, **Show hints** gives a nudge, **Show solution** fills in the answer and **Reset** restores the starting code. Each exercise lists the functions you need under **Reference**: follow the links to their documentation.
 
-When an exercise has blanks written as `___`, replace them with your own code. **Submit** checks your answer, **Show hints** gives you a nudge, **Show solution** fills in the answer, and **Reset** brings back the starting code.
+The data, `mcycle`, are measurements of the head acceleration of a crash-test dummy during a motorcycle crash ([`MASS::mcycle`](https://www.rdocumentation.org/packages/MASS/topics/mcycle) in R): `times` in milliseconds after impact, and `accel` in g.
 
 **Instructions**
-- Load the `pandas` library with its usual alias `pd`.
-- Read the motorcycle crash data from the file `"data/mcycle.csv"` with `pd.read_csv()`.
-- Run the code and look at the first rows and the size of the data.
+- Find the time (in ms) at which the head acceleration is at its lowest, and store it in `t_min`.
 
-<codeblock id="01_02">
+<codeblock id="01_02" refs="read_csv idxmin">
 
-- Libraries are loaded with `import library as alias`, e.g. `import numpy as np`.
-- `pd.read_csv("path/to/file.csv")` reads a CSV file into a DataFrame.
+Find the row label of the minimum of `accel`, then look up `times` in that row.
 
 </codeblock>
 
-How many observations (rows) does the `mcycle` data set contain?
+At what moment is the deceleration strongest?
 
 <choice>
-<opt text="2">
+<opt text="Right at impact (about 2 ms)">
 
-That is the number of columns: `times` and `accel`.
-
-</opt>
-<opt text="133" correct="true">
-
-Right: `mcycle.shape` returns `(133, 2)`, so 133 measurements of 2 variables.
+At the start, the acceleration is still close to zero.
 
 </opt>
-<opt text="1000">
+<opt text="About 21 ms after impact" correct="true">
 
-Look at the first number returned by `mcycle.shape`.
+Right: the head reaches about -134 g at 21.2 ms, then rebounds. Keep this dip and rebound in mind for the next exercises.
+
+</opt>
+<opt text="At the end of the recording">
+
+By the end, the acceleration has settled back around zero.
 
 </opt>
 </choice>
@@ -59,19 +56,19 @@ Look at the first number returned by `mcycle.shape`.
 
 <exercise id="3" title="Motorcycle crash data: linear approach">
 
-In this exercise, you will fit a linear model to a data set and visualize the results to see how well it captures relationships in the data. The data set, stored in a DataFrame named `mcycle`, contains measurements of acceleration of a crash-test dummy head during a motorcycle crash ([`MASS::mcycle`](https://www.rdocumentation.org/packages/MASS/topics/mcycle) in R). It has the acceleration (g) in the `accel` column and time (milliseconds) in the `times` column.
+In this exercise, you will fit a linear model to the `mcycle` data and see how well it captures the relationship between `accel` and `times`.
 
-pyGAM is our modelling library. A model is described by **terms**: `l(0)` is a *linear* term for the first column of the predictors `X`, so `LinearGAM(l(0))` is exactly an ordinary linear regression.
+pyGAM describes a model as a sum of **terms**. `l(i)` is a linear term for column `i` of the predictors `X`, so a model with a single linear term is an ordinary linear regression. Fitted pyGAM models store summary numbers in their `statistics_` dictionary.
 
 **Instructions**
-- Make a scatter plot of `accel` against `times` with `plt.scatter()`.
-- Fit a linear model where `accel` is a linear function of `times` using the term `l(0)`.
-- Run the code to see the fitted line drawn over the data.
+- Fit `lm_mod`, a model where `accel` is a linear function of `times`.
+- Draw the fitted line over the data using the model's predictions.
+- Print the model's pseudo R-squared (the share of variation explained).
 
-<codeblock id="01_03">
+<codeblock id="01_03" refs="LinearGAM l predict statistics_ scatter">
 
-- `plt.scatter(x, y)` plots `y` against `x`.
-- `X` holds the predictor columns, so column `0` of `X` is `times`. A linear term for it is `l(0)`.
+- `LinearGAM(terms).fit(X, y)` fits a model.
+- The pseudo R-squared is stored under the `"pseudo_r2"` key of `statistics_`; print it to see its parts.
 
 </codeblock>
 
@@ -83,9 +80,9 @@ Look at the plot. How well does the straight line describe the crash data?
 Look again: the acceleration dips sharply, then rebounds and settles, but the line just drifts slowly upwards.
 
 </opt>
-<opt text="Poorly: the line misses the dip and rebound of the head acceleration" correct="true">
+<opt text="Poorly: the line misses the dip and rebound" correct="true">
 
-Exactly. The relationship is strongly non-linear, so a straight line cannot capture it. The pseudo R-squared printed in the output is below 0.1: the line explains less than 10% of the variation.
+Exactly. The relationship is strongly non-linear: the line explains less than 10% of the variation.
 
 </opt>
 </choice>
@@ -94,19 +91,17 @@ Exactly. The relationship is strongly non-linear, so a straight line cannot capt
 
 <exercise id="4" title="Motorcycle crash data: non-linear approach">
 
-Now you will fit a non-linear model to the same `mcycle` data using a **smooth** term. In pyGAM, the term `s(0)` asks for a smooth, non-linear function of column `0`.
+Now fit a non-linear model to the same data. In pyGAM, `s(i)` is a **smooth** term: a flexible, non-linear function of column `i`.
 
-`plot_gam()` comes from `gamtools`, a small helper module made for this course. It draws each smooth like R's `plot.gam()`; `residuals=True` adds the data points around the curve.
+`plot_gam()` comes from `gamtools`, a small module written for this course: it draws each smooth with its confidence band, and `residuals=True` adds the data.
 
 **Instructions**
-- Fit a model to the `mcycle` data where `accel` has a smooth, nonlinear relation to `times`.
-- Print the pseudo R-squared of the model.
-- Visualize the model fit using the provided call to `plot_gam()`.
+- Fit `gam_mod`, where `accel` is a smooth function of `times`.
+- Print its pseudo R-squared.
 
-<codeblock id="01_04">
+<codeblock id="01_04" refs="LinearGAM s statistics_ plot_gam">
 
-- Swap the linear term `l(0)` for a smooth term `s(0)`.
-- Model statistics live in the dictionary `gam_mod.statistics_`; the pseudo R-squared is `gam_mod.statistics_["pseudo_r2"]["explained_deviance"]`.
+Swap the linear term of the previous exercise for a smooth one.
 
 </codeblock>
 
@@ -125,7 +120,7 @@ Close, but check the printed value again.
 </opt>
 <opt text="About 79%" correct="true">
 
-Yes! Swapping one straight line for a smooth curve takes us from about 9% to about 79% of the variation explained. This is the power of GAMs.
+Yes! Swapping one straight line for a smooth curve takes us from about 9% to about 79% of the variation explained.
 
 </opt>
 </choice>
@@ -134,41 +129,36 @@ Yes! Swapping one straight line for a smooth curve takes us from about 9% to abo
 
 <exercise id="5" title="Parts of a non-linear function">
 
-GAMs are made up of _basis functions_ that together compose the smooth terms in models. The `coef_` attribute holds the coefficients of these basis functions, followed by one coefficient for the intercept.
+GAMs are made up of _basis functions_ that together compose the smooth terms. Each basis function has a coefficient; the model's coefficients are in `coef_`, and the terms (with their settings) in `terms`.
 
 **Instructions**
-- Print the model coefficients of `gam_mod`, which is already fitted for you.
-- Print how many coefficients there are with `len()`.
-- Use `gam_mod.terms` to see which terms the model contains.
+- `gam_mod` from the previous exercise is already fitted.
+- Store the total number of coefficients of the model in `n_coef`.
+- Store the number of basis functions of the smooth term in `n_basis`, reading it from the model rather than typing a number.
 
-<codeblock id="01_05">
+<codeblock id="01_05" refs="LinearGAM s">
 
-- Coefficients are in `gam_mod.coef_`.
-- The smooth `s(0)` uses 20 basis functions by default (its `n_splines` setting), and the model adds an intercept at the end.
+- Each term in `gam_mod.terms` knows how many coefficients it uses (`n_coefs`).
+- The default number of basis functions is an argument of `s()`.
 
 </codeblock>
 
-How many coefficients are there for the _basis functions_ that compose the smooth curve in this model?
+Why does the model have one more coefficient than the smooth has basis functions?
 
 <choice>
-<opt text="1">
+<opt text="The extra coefficient is the intercept" correct="true">
 
-There is one coefficient for the intercept and more for the basis functions that make up the smooth term.
-
-</opt>
-<opt text="2">
-
-That would be a straight line: an intercept and one slope.
+Correct. 20 basis functions for the smooth plus 1 intercept. A GAM with a single predictor already has many coefficients, so it needs more data than a linear model.
 
 </opt>
-<opt text="20" correct="true">
+<opt text="The extra coefficient is the smoothing parameter">
 
-Correct! The smooth is made up of 20 basis functions, each with its own coefficient. A GAM with just two variables can have many coefficients, which means it needs a bit more data than a linear model.
+The smoothing parameter is not a coefficient: it controls how the coefficients are estimated.
 
 </opt>
-<opt text="21">
+<opt text="pyGAM adds a linear term automatically">
 
-Close. That's the number of coefficients in the model, but one of them is the intercept.
+Look at `gam_mod.terms`: there is only the smooth and the intercept.
 
 </opt>
 </choice>
@@ -177,34 +167,33 @@ Close. That's the number of coefficients in the model, but one of them is the in
 
 <exercise id="6" title="Seeing the basis functions">
 
-To make the idea concrete, you can draw the basis functions yourself. `gam_mod._modelmat(X)` returns the *model matrix*: one column per basis function, evaluated at every value of `times`. Multiplying each column by its coefficient and adding everything up gives the fitted curve.
+Let's draw the basis functions themselves. Internally, pyGAM builds a **model matrix**: one column per basis function, evaluated at each value of the predictor. `gam_mod._modelmat(X)` returns it as a sparse matrix. Each column times its coefficient is a weighted basis function, and their sum is the fitted curve.
 
 **Instructions**
-- Compute the model matrix `B` for the grid of times `XX` (already prepared) and turn it into a regular array with `.toarray()`.
-- Multiply each basis function by its coefficient: `B * gam_mod.coef_`.
-- Run the code: the thin coloured curves are the weighted basis functions, and the thick black curve is their sum.
+- Compute `B`, the model matrix on the grid `XX`, as a regular (dense) array.
+- Compute `weighted`, every basis function multiplied by its coefficient.
 
-<codeblock id="01_06">
+<codeblock id="01_06" refs="LinearGAM generate_X_grid">
 
-- `gam_mod._modelmat(XX).toarray()` gives a matrix with 21 columns (20 basis functions plus the intercept).
-- Multiplying a matrix by a 1D array of the same length as its columns scales each column: `B * gam_mod.coef_`.
+- Sparse matrices from scipy have a `.toarray()` method.
+- Multiplying a 2D array by a 1D array with as many entries as it has columns scales each column.
 
 </codeblock>
 
-What happens if you add up all the weighted basis functions (and the intercept)?
+What do you get when you add up all the weighted basis functions (and the intercept)?
 
 <choice>
-<opt text="You get the fitted smooth curve" correct="true">
+<opt text="The fitted smooth curve" correct="true">
 
 Yes. A smooth is literally a weighted sum of simple basis functions, and fitting the model means finding the weights.
 
 </opt>
-<opt text="You get a straight line">
+<opt text="A straight line">
 
-Only if all the weights made the bumps cancel out. Here the sum follows the crash data closely.
+Only if all the bumps cancelled out. Here the sum follows the crash data closely.
 
 </opt>
-<opt text="You get the residuals">
+<opt text="The residuals">
 
 Residuals are the differences between data and fit. The sum of weighted basis functions is the fit itself.
 

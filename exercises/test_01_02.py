@@ -1,4 +1,3 @@
-check("mcycle" in globals(), "Did you create the `mcycle` DataFrame?")
-check(isinstance(mcycle, pd.DataFrame), "`mcycle` should be a pandas DataFrame read with `pd.read_csv()`.")
-check(list(mcycle.columns) == ["times", "accel"], "Did you read the file `data/mcycle.csv`?")
-__success__ = "Well done! You have the motorcycle crash data loaded and ready to model."
+check("t_min" in globals(), "Store the answer in `t_min`.")
+check(abs(float(t_min) - 21.2) < 1e-9, "`t_min` should be the value of `times` where `accel` is lowest.")
+__success__ = "Well done! The strongest deceleration happens about 21 ms after impact."

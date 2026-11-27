@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9 - Normalization: Removing Unwanted Effects | Generalized Additive Models in Python</title>
+<meta name="description" content="Pollution depends on emissions, but also on the weather. In this chapter you will use the additive structure of a GAM to remove the effect of unwanted covariates, check numerically why a simple subtraction is enough, and see when the method breaks down.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("gams-in-python:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<a class="logo-small" href="./" title="Back to the course overview"><svg class="logo-wiggle" viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div class="topbar"><button class="theme-toggle" type="button">Dark</button></div>
+<main class="content">
+<header class="header"><a class="back-link" href="./">&#8592; All chapters</a><h1 class="title">9 - Normalization: Removing Unwanted Effects</h1><div class="chapter-desc-top"><p>Pollution depends on emissions, but also on the weather. In this chapter you will use the additive structure of a GAM to remove the effect of unwanted covariates, check numerically why a simple subtraction is enough, and see when the method breaks down.</p></div></header>
+<div class="chapter" data-chapter="9">
+<section class="exercise wide" id="1" data-key="c9-e1">
+<h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Why normalize?</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Normalization: removing unwanted effects</h1></div><aside class="notes"><p>Welcome to the last chapter. So far we have used GAMs to describe and predict. Here we use their additive structure for something else: removing the effect of factors we are not interested in, to see the trend we care about. This is often called normalization.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>The problem</h1>
+<p><img alt="Two years of daily NO2 in a city. The second year is windier." src="assets/images/pollution-raw.png" /></p></div><aside class="notes"><p>Here are two years of daily nitrogen dioxide concentrations in a city, on the log scale. The second year is clearly lower. Did emissions fall? Perhaps, but the second year was also windier, and wind disperses pollution. The raw data mix the two. We want to know how pollution would have evolved under average weather.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Two kinds of covariates</h1>
+<ul>
+<li>a <strong>response</strong> $y_i$: log NO2 on day $i$</li>
+<li><strong>covariates of interest</strong> $x_i$: the effect we want to study (time)</li>
+<li><strong>nuisance covariates</strong> $z_i$: the effect we want to remove (wind, temperature)</li>
+</ul>
+<p>How can a model learn non-linear relationships <strong>while adjusting its predictions</strong> for unwanted sources of variability?</p></div><aside class="notes"><p>We split the covariates into two groups. Covariates of interest, whose effect we want to study, here time. And nuisance covariates, whose effect we want to remove, here wind speed and temperature. The same idea applies to electricity consumption and outside temperature, or sales and the weather. The central question of this chapter is how a model can learn non-linear relationships while adjusting its predictions for unwanted sources of variability.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>The model</h1>
+<p>$$y_i = \alpha + f_1(x_{i1}) + \dots + f_p(x_{ip}) + g_1(z_{i1}) + \dots + g_q(z_{iq}) + \varepsilon_i$$</p>
+<ul>
+<li>each $f_j$ and $g_k$ is a smooth curve, learned with splines</li>
+<li>each curve is <strong>zero on average</strong> over the data</li>
+<li>the effects <strong>add up</strong></li>
+</ul></div><aside class="notes"><p>This is the GAM you already know, with the terms split into two groups. Each curve is learned with a spline basis and a wiggliness penalty, and the smoothing parameters are chosen by cross-validation, here GCV. Two details matter for what follows. First, each curve is centered: it averages to zero over the data, otherwise a constant could move between alpha and the curves. Second, the model assumes that the effects add up: the effect of the weather does not depend on the date. We will come back to both.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>With pyGAM</h1>
+<pre><code class="language-python">X = pollution[[&quot;t&quot;, &quot;wind&quot;, &quot;temp&quot;]]
+mod = LinearGAM(s(0, n_splines=8) + s(1) + s(2))
+</code></pre></div><aside class="notes"><p>In pyGAM, nothing special is needed: one smooth per covariate. Keep the trend smooth fairly stiff, with few basis functions. With too many, it can follow the seasons, which belong to temperature, and the two effects get mixed. Let's fit it.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 5</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="2" data-key="c9-e2">
+<h2 class="ex-title"><span class="ex-id">2</span><span class="ex-title-text">A windier year</span></h2>
+<div class="ex-content">
+<p>The <code>pollution</code> data hold two years of daily nitrogen dioxide concentrations in a city:</p>
+<table>
+<thead>
+<tr>
+<th>variable</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>date</code>, <code>year</code></td>
+<td>day of the measurement</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>time in years since 1 January 2024</td>
+</tr>
+<tr>
+<td><code>wind</code></td>
+<td>daily mean wind speed (m/s)</td>
+</tr>
+<tr>
+<td><code>temp</code></td>
+<td>daily mean temperature (°C)</td>
+</tr>
+<tr>
+<td><code>log_no2</code></td>
+<td>log of the daily NO2 concentration</td>
+</tr>
+</tbody>
+</table>
+<p>The data are simulated, so we know the truth: emissions decline slowly, and wind and temperature each have a non-linear effect.</p>
+<p><strong>Instructions</strong>
+- Compute <code>yearly</code>, a table with the mean of <code>log_no2</code>, <code>wind</code> and <code>temp</code> for each year.
+- Run the code to plot the series, colored by wind speed.</p>
+<p class="refs">Reference: <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html" target="_blank" rel="noopener"><code>read_csv</code></a> <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html" target="_blank" rel="noopener"><code>groupby</code></a> <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.scatter.html" target="_blank" rel="noopener"><code>scatter</code></a></p>
+<div class="codeblock" data-id="09_02">
+<script type="text/plain" class="src">import pandas as pd
+import matplotlib.pyplot as plt
+
+pollution = pd.read_csv("data/pollution.csv")
+print(pollution.head())
+
+yearly = ___
+print(yearly)
+
+plt.scatter(pollution["t"], pollution["log_no2"], c=pollution["wind"], cmap="viridis", s=8)
+plt.colorbar(label="wind speed (m/s)")
+plt.xlabel("time (years)"); plt.ylabel("log NO2")
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+import matplotlib.pyplot as plt
+
+pollution = pd.read_csv("data/pollution.csv")
+print(pollution.head())
+
+yearly = pollution.groupby("year")[["log_no2", "wind", "temp"]].mean()
+print(yearly)
+
+plt.scatter(pollution["t"], pollution["log_no2"], c=pollution["wind"], cmap="viridis", s=8)
+plt.colorbar(label="wind speed (m/s)")
+plt.xlabel("time (years)"); plt.ylabel("log NO2")
+</script>
+<script type="text/plain" class="test">import pandas as _pd
+check(isinstance(yearly, _pd.DataFrame) and len(yearly) == 2, "`yearly` should have one row per year.")
+check({"log_no2", "wind"} <= set(yearly.columns), "`yearly` needs at least the mean of `log_no2` and of `wind`.")
+check(abs(yearly["wind"].iloc[1] - pollution.loc[pollution.year == 2025, "wind"].mean()) < 1e-9, "Each row should hold yearly means.")
+__success__ = "Good. Keep those two yearly averages in mind."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>Group by the year, select the columns, then aggregate.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p><code>log_no2</code> drops by about 0.36 between 2024 and 2025. Can we conclude that emissions fell by that much?</p>
+<div class="choice" data-q="q9-2-1">
+<div class="option"><input type="radio" name="q9-2-1" id="q9-2-1-0" value="0"><label for="q9-2-1-0">Yes, the drop is in the data</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The data show the drop, but not its cause. Look at the wind column of <code>yearly</code>.</div></div>
+<div class="option"><input type="radio" name="q9-2-1" id="q9-2-1-1" value="1" data-correct="1"><label for="q9-2-1-1">No, 2025 was also much windier, and wind disperses pollution</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right. Mean wind speed went from about 3.5 to 5.5 m/s. Part of the drop is the weather, and the raw data cannot tell us how much.</div></div>
+<div class="option"><input type="radio" name="q9-2-1" id="q9-2-1-2" value="2"><label for="q9-2-1-2">No, temperature was very different in 2025</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Mean temperature is almost the same in both years.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="3" data-key="c9-e3">
+<h2 class="ex-title"><span class="ex-id">3</span><span class="ex-title-text">One curve to keep, two to remove</span></h2>
+<div class="ex-content">
+<p>Let's fit the model of the fiche: a smooth of the covariate of interest, time, and a smooth of each nuisance covariate, wind and temperature.</p>
+<p><strong>Instructions</strong>
+- Fit <code>mod</code>, a GAM of <code>log_no2</code> with a smooth of <code>t</code> limited to <strong>8 basis functions</strong>, and default smooths of <code>wind</code> and <code>temp</code>, with automatic smoothing.
+- Plot its partial effects without residuals.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>LinearGAM</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.gridsearch" target="_blank" rel="noopener"><code>gridsearch</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>plot_gam</code></a></p>
+<div class="codeblock" data-id="09_03">
+<script type="text/plain" class="src">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+pollution = pd.read_csv("data/pollution.csv")
+X = pollution[["t", "wind", "temp"]]
+y = pollution["log_no2"]
+
+mod = ___
+___
+</script>
+<script type="text/plain" class="solution">import pandas as pd
+from pygam import LinearGAM, s
+from gamtools import plot_gam
+
+pollution = pd.read_csv("data/pollution.csv")
+X = pollution[["t", "wind", "temp"]]
+y = pollution["log_no2"]
+
+mod = LinearGAM(s(0, n_splines=8) + s(1) + s(2)).gridsearch(X, y, progress=False)
+plot_gam(mod, X, residuals=False)
+</script>
+<script type="text/plain" class="test">_terms = [t for t in mod.terms if not t.isintercept]
+check(sorted(t.feature for t in _terms) == [0, 1, 2], "`mod` needs one smooth for each of `t`, `wind` and `temp`.")
+check([t.n_coefs for t in _terms if t.feature == 0][0] <= 10, "The trend smooth has too many basis functions: with that many, it can follow the seasons, which temperature should explain. Keep it at 10 or fewer.")
+check("plot_gam(mod" in __code__.replace(" ", ""), "Plot the partial effects of `mod`.")
+__success__ = "Nice. One curve for what we want to study, two for what we want to remove."
+</script>
+
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>The column order of <code>X</code> sets the term numbers. Only the time smooth needs a non-default number of basis functions.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>Why limit the smooth of time to 8 basis functions?</p>
+<div class="choice" data-q="q9-3-1">
+<div class="option"><input type="radio" name="q9-3-1" id="q9-3-1-0" value="0"><label for="q9-3-1-0">To make the model faster to fit</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Speed is not the issue with 730 rows.</div></div>
+<div class="option"><input type="radio" name="q9-3-1" id="q9-3-1-1" value="1" data-correct="1"><label for="q9-3-1-1">So that the trend cannot follow the seasons, which temperature is meant to explain</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. Temperature follows the season. A very wiggly trend could absorb part of the temperature effect, and the two would get mixed. This is the concurvity of chapter 5, and the first limit of normalization.</div></div>
+<div class="option"><input type="radio" name="q9-3-1" id="q9-3-1-2" value="2"><label for="q9-3-1-2">Because pyGAM needs fewer basis functions for time variables</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> pyGAM treats <code>t</code> like any other number.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<p>How does wind speed affect the log concentration?</p>
+<div class="choice" data-q="q9-3-2">
+<div class="option"><input type="radio" name="q9-3-2" id="q9-3-2-0" value="0"><label for="q9-3-2-0">Linearly: each extra m/s lowers it by the same amount</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The curve is clearly not a straight line.</div></div>
+<div class="option"><input type="radio" name="q9-3-2" id="q9-3-2-1" value="1" data-correct="1"><label for="q9-3-2-1">Strongly at low wind speeds, then levelling off</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right. Going from calm to a light breeze disperses a lot of pollution. Beyond 6 or 7 m/s, extra wind changes little. A linear model would get this badly wrong.</div></div>
+<div class="option"><input type="radio" name="q9-3-2" id="q9-3-2-2" value="2"><label for="q9-3-2-2">Wind has no visible effect</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Compare the range of the wind panel with the range of the time panel.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise wide" id="4" data-key="c9-e4">
+<h2 class="ex-title"><span class="ex-id">4</span><span class="ex-title-text">Adjusted predictions</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Adjusted predictions</h1></div><aside class="notes"><p>We have a model with one curve for time and one for each weather variable. Now let's remove the weather.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Definition</h1>
+<p>Prediction without noise:</p>
+<p>$$\mu(x, z) = \alpha + \sum_j f_j(x_j) + \sum_k g_k(z_k)$$</p>
+<p><strong>Adjusted prediction</strong>: drop the nuisance curves</p>
+<p>$$\mu_{\text{adj}}(x) = \alpha + \sum_j f_j(x_j)$$</p>
+<p><strong>Adjusted observations</strong>: $y_i^{\text{adj}} = y_i - \sum_k g_k(z_{ik})$</p></div><aside class="notes"><p>The adjusted prediction is the prediction without the nuisance curves: it only shows the trend. The adjusted observations are the data minus the estimated nuisance effects: they show what each day would have looked like under average weather. In practice we use the estimated curves.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>What it looks like</h1>
+<p><img alt="Observed data, weather effect, and adjusted data with the adjusted prediction" src="assets/images/pollution-adjusted.png" /></p></div><aside class="notes"><p>At the top, the observed series. In the middle, the estimated effect of the weather on each day: mostly negative in the windier second year. At the bottom, the adjusted observations and the adjusted prediction. The drop between the years is still there, but smaller: part of the raw drop was the wind.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Removing and averaging give the same result</h1>
+<p>$$\frac{1}{n}\sum_{i=1}^n \mu(x, z_i) = \mu_{\text{adj}}(x)$$</p>
+<ul>
+<li>left: predict under the weather of <strong>every</strong> observed day, then average</li>
+<li>right: a simple subtraction</li>
+</ul></div><aside class="notes"><p>There is a more general way to adjust, which works with any model: at each value of x, predict under the nuisance conditions of every observation, and average. With a GAM, this gives exactly the adjusted prediction. The proof is one line: when we average over i, alpha and the f terms do not change, and each nuisance curve averages to zero because it is centered.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>The reference only shifts the curve</h1>
+<p>Fix the weather at a reference $z^*$ or $z^{**}$:</p>
+<p>$$\mu(x, z^*) - \mu(x, z^{**}) = \sum_k \big[g_k(z^*_k) - g_k(z^{**}_k)\big]$$</p>
+<p>does <strong>not</strong> depend on $x$.</p></div><aside class="notes"><p>Sometimes we prefer to report pollution under fixed reference conditions, say 3 meters per second of wind and 15 degrees. Does the choice matter? In an additive model, the difference between two references does not depend on x: alpha and the f terms cancel. Changing the reference moves all predictions by the same amount, and the trend keeps its shape.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Unless effects interact</h1>
+<p><img alt="Predictions at two references: additive model and model with a time-wind interaction" src="assets/images/reference-shift.png" /></p></div><aside class="notes"><p>If the model contains an interaction between x and z, the difference contains h of x and z star minus h of x and z double star, which depends on x. The shape of the adjusted curve then depends on the reference you choose, and the averaging result no longer holds. On the left, an additive model: parallel curves. On the right, a model with a tensor smooth of time and wind: the curves are no longer parallel. You will compute both.</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 6</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="5" data-key="c9-e5">
+<h2 class="ex-title"><span class="ex-id">5</span><span class="ex-title-text">Adjusted observations</span></h2>
+<div class="ex-content">
+<p>The adjusted observations are the data minus the estimated nuisance curves: $y_i^{\text{adj}} = y_i - \hat g_{\text{wind}}(z_{i1}) - \hat g_{\text{temp}}(z_{i2})$.</p>
+<p>There is a catch. In the fiche, each curve averages to zero over the data. <strong>pyGAM's curves are not centered</strong>: <code>partial_dependence()</code> returns each term as it is stored in the model, with an arbitrary constant.</p>
+<p><strong>Instructions</strong>
+- Compute <code>g_wind</code> and <code>g_temp</code>: the estimated wind and temperature effects on each day, each centered to average zero over the data.
+- Run the code to compare the yearly means of the raw and adjusted series.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.partial_dependence" target="_blank" rel="noopener"><code>partial_dependence</code></a></p>
+<div class="codeblock" data-id="09_05">
+<script type="text/plain" class="src"># mod, X, y and pollution are already in your workspace
+
+g_wind = ___
+g_temp = ___
+
+pollution["adjusted"] = y - g_wind - g_temp
+pollution.groupby("year")[["log_no2", "adjusted"]].mean()
+</script>
+<script type="text/plain" class="solution"># mod, X, y and pollution are already in your workspace
+
+g_wind = mod.partial_dependence(term=1, X=X)
+g_wind = g_wind - g_wind.mean()
+g_temp = mod.partial_dependence(term=2, X=X)
+g_temp = g_temp - g_temp.mean()
+
+pollution["adjusted"] = y - g_wind - g_temp
+pollution.groupby("year")[["log_no2", "adjusted"]].mean()
+</script>
+<script type="text/plain" class="test">import numpy as _np
+_gw = mod.partial_dependence(term=1, X=X); _gt = mod.partial_dependence(term=2, X=X)
+check(len(_np.ravel(g_wind)) == len(X) and len(_np.ravel(g_temp)) == len(X), "`g_wind` and `g_temp` need one value per day.")
+check(_np.allclose(_np.ravel(g_wind) - _np.mean(g_wind), _gw - _gw.mean()) and _np.allclose(_np.ravel(g_temp) - _np.mean(g_temp), _gt - _gt.mean()), "Use the estimated wind and temperature curves of `mod`, evaluated on every day of `X`.")
+check(abs(_np.mean(g_wind)) < 1e-8 and abs(_np.mean(g_temp)) < 1e-8, "pyGAM's curves are not centered. As in Definition 2, each nuisance curve must average to zero over the data, or you also remove part of the level.")
+__success__ = "Exactly. Now compare the drop between years before and after adjustment."
+</script>
+<script type="text/plain" class="setup">import numpy as np
+import pandas as pd
+from pygam import LinearGAM, s, te
+
+pollution = pd.read_csv("data/pollution.csv")
+X = pollution[["t", "wind", "temp"]]
+y = pollution["log_no2"]
+
+# Smoothing parameter chosen by gridsearch() in exercise 3
+mod = LinearGAM(s(0, n_splines=8) + s(1) + s(2), lam=15.8489).fit(X, y)
+</script>
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>In <code>X</code>, wind is term 1 and temperature is term 2. Evaluate them on the whole of <code>X</code>, then remove each one's mean.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>After adjustment, by how much does <code>log_no2</code> drop between 2024 and 2025?</p>
+<div class="choice" data-q="q9-5-1">
+<div class="option"><input type="radio" name="q9-5-1" id="q9-5-1-0" value="0"><label for="q9-5-1-0">About 0.36, as in the raw data</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Compare the two columns: the adjusted drop is smaller.</div></div>
+<div class="option"><input type="radio" name="q9-5-1" id="q9-5-1-1" value="1" data-correct="1"><label for="q9-5-1-1">About 0.21: roughly 40% of the raw drop was due to the weather</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. The adjusted means are about 3.96 and 3.74. The data were simulated with a true decline of about 0.23 between the yearly means, so the adjustment recovers it well.</div></div>
+<div class="option"><input type="radio" name="q9-5-1" id="q9-5-1-2" value="2"><label for="q9-5-1-2">Close to 0: the whole drop was the wind</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> There is still a clear drop after adjustment.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="6" data-key="c9-e6">
+<h2 class="ex-title"><span class="ex-id">6</span><span class="ex-title-text">Removing or averaging?</span></h2>
+<div class="ex-content">
+<p>Proposition 4 of the fiche says that, for a GAM, predicting under the weather of every observed day and averaging gives exactly the adjusted prediction. Let's check it on a grid of 50 time points.</p>
+<p>With pyGAM's uncentered curves, the subtraction reads: intercept + trend curve + the average contribution of each nuisance curve over the data. The intercept is the last coefficient, <code>mod.coef_[-1]</code>.</p>
+<p><strong>Instructions</strong>
+- Compute <code>avg</code>: for each time in <code>grid</code>, predict with the time set to that value and the weather of every observed day, then average.
+- Complete <code>sub</code>, the adjusted prediction by subtraction.
+- Check that the two agree.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.predict" target="_blank" rel="noopener"><code>predict</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.partial_dependence" target="_blank" rel="noopener"><code>partial_dependence</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>coef_</code></a> <a href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html" target="_blank" rel="noopener"><code>column_stack</code></a> <a href="https://numpy.org/doc/stable/reference/generated/numpy.full.html" target="_blank" rel="noopener"><code>full</code></a> <a href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html" target="_blank" rel="noopener"><code>allclose</code></a></p>
+<div class="codeblock" data-id="09_06">
+<script type="text/plain" class="src"># mod, X and y are already in your workspace
+grid = np.linspace(0, 2, 50)
+Xa = X.to_numpy()
+
+# Averaging: at each time point, predict under the weather of every observed
+# day, then average those predictions
+avg = ___
+
+# Subtraction: intercept + trend curve + average contribution of each nuisance curve
+G = np.column_stack([grid, np.zeros(50), np.zeros(50)])
+sub = ___
+
+np.allclose(avg, sub)
+</script>
+<script type="text/plain" class="solution"># mod, X and y are already in your workspace
+grid = np.linspace(0, 2, 50)
+Xa = X.to_numpy()
+
+# Averaging: at each time point, predict under the weather of every observed
+# day, then average those predictions
+avg = np.array([mod.predict(np.column_stack([np.full(len(Xa), t), Xa[:, 1], Xa[:, 2]])).mean()
+                for t in grid])
+
+# Subtraction: intercept + trend curve + average contribution of each nuisance curve
+G = np.column_stack([grid, np.zeros(50), np.zeros(50)])
+sub = (mod.coef_[-1] + mod.partial_dependence(term=0, X=G)
+       + mod.partial_dependence(term=1, X=X).mean()
+       + mod.partial_dependence(term=2, X=X).mean())
+
+np.allclose(avg, sub)
+</script>
+<script type="text/plain" class="test">import numpy as _np
+_ref = _np.array([mod.predict(_np.column_stack([_np.full(len(Xa), t), Xa[:, 1], Xa[:, 2]])).mean() for t in grid])
+check(_np.shape(avg) == (50,), "`avg` needs one value per point of `grid`.")
+check(_np.allclose(avg, _ref), "For each time in `grid`, replace the time column of every row of `Xa` by that time, predict, and take the mean.")
+check(_np.shape(sub) == (50,) and _np.allclose(sub, _ref), "`sub` is missing a piece: pyGAM's intercept is not the fiche's alpha, because its curves are not centered. Add the average contribution of each nuisance curve over `X`.")
+__success__ = "Proposition 4, checked numerically: one subtraction does the work of 36,500 predictions."
+</script>
+<script type="text/plain" class="setup">import numpy as np
+import pandas as pd
+from pygam import LinearGAM, s, te
+
+pollution = pd.read_csv("data/pollution.csv")
+X = pollution[["t", "wind", "temp"]]
+y = pollution["log_no2"]
+
+# Smoothing parameter chosen by gridsearch() in exercise 3
+mod = LinearGAM(s(0, n_splines=8) + s(1) + s(2), lam=15.8489).fit(X, y)
+</script>
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><ul>
+<li>For <code>avg</code>, build a 3-column input with the same number of rows as <code>Xa</code>: a constant time column, then the observed wind and temperature.</li>
+<li>For <code>sub</code>, the trend is term 0 evaluated on <code>G</code>, and each nuisance average is a term evaluated on <code>X</code> then averaged.</li>
+</ul></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p><code>np.allclose()</code> returns <code>True</code>. How many predictions did each method need?</p>
+<div class="choice" data-q="q9-6-1">
+<div class="option"><input type="radio" name="q9-6-1" id="q9-6-1-0" value="0"><label for="q9-6-1-0">50 for both</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> <code>avg</code> predicts under 730 weather conditions at each time point.</div></div>
+<div class="option"><input type="radio" name="q9-6-1" id="q9-6-1-1" value="1" data-correct="1"><label for="q9-6-1-1">36,500 for averaging, 50 for subtraction</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right: 50 time points times 730 days. For a black-box model like a random forest, averaging (called partial dependence) is the only option. For a GAM, additivity and centring reduce it to one subtraction.</div></div>
+<div class="option"><input type="radio" name="q9-6-1" id="q9-6-1-2" value="2"><label for="q9-6-1-2">730 for averaging, 1 for subtraction</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Count the time points too.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="7" data-key="c9-e7">
+<h2 class="ex-title"><span class="ex-id">7</span><span class="ex-title-text">Choosing a reference</span></h2>
+<div class="ex-content">
+<p>Instead of average weather, we may want to report pollution under fixed reference conditions, for example 3 m/s of wind and 15 °C. Proposition 5 says that the choice of reference only shifts the curve.</p>
+<p><strong>Instructions</strong>
+- Complete <code>at_reference()</code>: predict along <code>grid</code> with wind and temperature held at the given values.
+- Run the code to compare two references.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.predict" target="_blank" rel="noopener"><code>predict</code></a> <a href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html" target="_blank" rel="noopener"><code>column_stack</code></a> <a href="https://numpy.org/doc/stable/reference/generated/numpy.full.html" target="_blank" rel="noopener"><code>full</code></a></p>
+<div class="codeblock" data-id="09_07">
+<script type="text/plain" class="src"># mod and X are already in your workspace
+grid = np.linspace(0, 2, 50)
+
+def at_reference(model, wind, temp):
+    """Predictions along grid, with the weather fixed at (wind, temp)."""
+    return ___
+
+diff = at_reference(mod, 3, 15) - at_reference(mod, 6, 5)
+print(diff.min(), diff.max())
+</script>
+<script type="text/plain" class="solution"># mod and X are already in your workspace
+grid = np.linspace(0, 2, 50)
+
+def at_reference(model, wind, temp):
+    """Predictions along grid, with the weather fixed at (wind, temp)."""
+    return model.predict(np.column_stack([grid, np.full(50, wind), np.full(50, temp)]))
+
+diff = at_reference(mod, 3, 15) - at_reference(mod, 6, 5)
+print(diff.min(), diff.max())
+</script>
+<script type="text/plain" class="test">import numpy as _np
+_a = mod.predict(_np.column_stack([grid, _np.full(50, 3.0), _np.full(50, 15.0)]))
+check(_np.allclose(at_reference(mod, 3, 15), _a), "`at_reference()` should predict along `grid` with wind and temperature held at the given values, in the column order t, wind, temp.")
+__success__ = "Proposition 5: the reference moves the whole curve, never its shape."
+</script>
+<script type="text/plain" class="setup">import numpy as np
+import pandas as pd
+from pygam import LinearGAM, s, te
+
+pollution = pd.read_csv("data/pollution.csv")
+X = pollution[["t", "wind", "temp"]]
+y = pollution["log_no2"]
+
+# Smoothing parameter chosen by gridsearch() in exercise 3
+mod = LinearGAM(s(0, n_splines=8) + s(1) + s(2), lam=15.8489).fit(X, y)
+</script>
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>The input needs 50 rows and the same three columns as <code>X</code>, in the same order.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>What do the printed minimum and maximum of <code>diff</code> tell you?</p>
+<div class="choice" data-q="q9-7-1">
+<div class="option"><input type="radio" name="q9-7-1" id="q9-7-1-0" value="0"><label for="q9-7-1-0">The difference changes along time, so the trend depends on the reference</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look at the two values: they are the same.</div></div>
+<div class="option"><input type="radio" name="q9-7-1" id="q9-7-1-1" value="1" data-correct="1"><label for="q9-7-1-1">The difference is the same at every time, so the reference moves the curve without changing its shape</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. The trend terms cancel, and the difference is $\hat g_{\text{wind}}(3) - \hat g_{\text{wind}}(6) + \hat g_{\text{temp}}(15) - \hat g_{\text{temp}}(5)$, about 0.03 here.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise" id="8" data-key="c9-e8">
+<h2 class="ex-title"><span class="ex-id">8</span><span class="ex-title-text">When effects interact</span></h2>
+<div class="ex-content">
+<p>Now let's break additivity on purpose: let the effect of wind change over time with a tensor product smooth.</p>
+<p><strong>Instructions</strong>
+- Fit <code>mod_int</code>: a tensor smooth of time and wind (8 and 6 basis functions), plus a smooth of temperature, with automatic smoothing.
+- Run the code to compare the references and the AIC of both models.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.te.html" target="_blank" rel="noopener"><code>te</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.gridsearch" target="_blank" rel="noopener"><code>gridsearch</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>statistics_</code></a></p>
+<div class="codeblock" data-id="09_08">
+<script type="text/plain" class="src"># mod, X, y, grid and at_reference() are already in your workspace
+
+mod_int = ___
+
+diff_int = at_reference(mod_int, 3, 15) - at_reference(mod_int, 6, 5)
+print(diff_int.min(), diff_int.max())
+print("AIC additive:", mod.statistics_["AIC"], " interaction:", mod_int.statistics_["AIC"])
+</script>
+<script type="text/plain" class="solution"># mod, X, y, grid and at_reference() are already in your workspace
+
+mod_int = LinearGAM(te(0, 1, n_splines=[8, 6]) + s(2)).gridsearch(X, y, progress=False)
+
+diff_int = at_reference(mod_int, 3, 15) - at_reference(mod_int, 6, 5)
+print(diff_int.min(), diff_int.max())
+print("AIC additive:", mod.statistics_["AIC"], " interaction:", mod_int.statistics_["AIC"])
+</script>
+<script type="text/plain" class="test">_te = [t for t in mod_int.terms if t.istensor]
+check(len(_te) == 1 and sorted(t.feature for t in _te[0]._terms) == [0, 1], "`mod_int` needs a tensor product smooth of time and wind.")
+check(sorted(t.feature for t in mod_int.terms if not t.isintercept and not t.istensor) == [2], "Keep a separate smooth of temperature.")
+__success__ = "With an interaction, the adjusted curve depends on the reference you pick."
+</script>
+<script type="text/plain" class="setup">import numpy as np
+import pandas as pd
+from pygam import LinearGAM, s, te
+
+pollution = pd.read_csv("data/pollution.csv")
+X = pollution[["t", "wind", "temp"]]
+y = pollution["log_no2"]
+
+# Smoothing parameter chosen by gridsearch() in exercise 3
+mod = LinearGAM(s(0, n_splines=8) + s(1) + s(2), lam=15.8489).fit(X, y)
+
+grid = np.linspace(0, 2, 50)
+
+def at_reference(model, wind, temp):
+    """Predictions along grid, with the weather fixed at (wind, temp)."""
+    return model.predict(np.column_stack([grid, np.full(50, wind), np.full(50, temp)]))
+</script>
+<div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
+<div class="actions"><button class="btn run">Run Code</button>
+<button class="btn btn-primary submit">Submit</button>
+<span class="kbd-hint">Shift + Enter runs the code</span></div></div>
+<div class="output" hidden><div class="output-inner"></div></div>
+<div class="hint">
+<div class="hint-content" hidden><p>A tensor product smooth combines several columns in a single term, and its <code>n_splines</code> accepts one value per column.</p></div>
+<div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
+</div>
+<p>What do you conclude?</p>
+<div class="choice" data-q="q9-8-1">
+<div class="option"><input type="radio" name="q9-8-1" id="q9-8-1-0" value="0" data-correct="1"><label for="q9-8-1-0">The difference now varies along time, but the additive model has a lower AIC, so we keep it</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right. With an interaction, the adjusted curve depends on the reference (Remark 6 of the fiche). Here the data were simulated without one, and AIC prefers the additive model. With real data, if an interaction is needed, report the reference you chose, and expect a different curve with another one.</div></div>
+<div class="option"><input type="radio" name="q9-8-1" id="q9-8-1-1" value="1"><label for="q9-8-1-1">The difference is still constant</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The minimum and maximum now differ.</div></div>
+<div class="option"><input type="radio" name="q9-8-1" id="q9-8-1-2" value="2"><label for="q9-8-1-2">The interaction model is better, so normalization is impossible</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look at the AIC values: lower is better.</div></div>
+<button class="btn btn-theme check-choice">Submit</button></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+<section class="exercise wide" id="9" data-key="c9-e9">
+<h2 class="ex-title"><span class="ex-id">9</span><span class="ex-title-text">Limits and going further</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
+<div class="ex-content">
+<div class="deck">
+<div class="deck-main"><div class="deck-slides">
+<section class="slide slide-title"><div class="slide-body"><h1>Limits, and going further</h1></div><aside class="notes"><p>Normalization with a GAM is simple and transparent, but it is not magic. Let's finish with its limits, and some reading.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Why a GAM, and not a random forest?</h1>
+<ul>
+<li>a random forest has <strong>no separate curve</strong> for $z$: nothing to subtract</li>
+<li>the only option is averaging, called <strong>partial dependence</strong>: $n$ predictions per point</li>
+<li>with a GAM, the averaging reduces to one subtraction</li>
+</ul></div><aside class="notes"><p>A black-box model like a random forest or gradient boosting has no separate curve for the nuisance covariates, so their effect cannot be subtracted. The only option is the averaging you computed in exercise 6, known as partial dependence, which needs n predictions for every point. With a GAM, that averaging is exactly a subtraction, and you can plot the curve you removed. This is what makes GAMs so convenient for normalization.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Limit 1: correlated covariates</h1>
+<p><img alt="Temperature follows the day of the year" src="assets/images/correlated-covariates.png" /></p></div><aside class="notes"><p>If a nuisance covariate is strongly correlated with a covariate of interest, the model cannot really tell their effects apart. Here, temperature is almost a function of the day of the year. A very flexible time trend could absorb part of the temperature effect, or the other way around, and the adjustment could remove part of the signal we want to keep. This is concurvity, from chapter 5, and the reason we kept the trend stiff.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Limit 2 and 3</h1>
+<ul>
+<li><strong>Interactions</strong>: if effects do not add up, the adjusted curve depends on the reference</li>
+<li><strong>No causal claim</strong>: adjusting for the weather does not tell you <em>why</em> pollution fell</li>
+</ul></div><aside class="notes"><p>Second, interactions, as you saw in the last exercise. Third, adjusting is not causal inference. Imagine the city created a low-emission zone at the start of the second year, and the adjusted pollution drops that year. Removing the weather does not prove the zone caused the drop. If more people also worked from home that year, a factor that is not in the data, traffic would fall for a reason the model cannot see.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>In practice: weather normalization</h1>
+<ul>
+<li>response: log of the daily concentration of a pollutant</li>
+<li>covariate of interest: time</li>
+<li>nuisance covariates: temperature, wind speed, wind direction</li>
+</ul></div><aside class="notes"><p>This is exactly how air-quality studies check whether emissions really went down: the adjusted series shows how concentrations would have evolved under average weather. Carslaw and colleagues, in 2007, used GAMs this way for traffic emissions in London.</p></aside></section>
+<section class="slide" hidden><div class="slide-body"><h1>Reading guide</h1>
+<ul>
+<li><strong>Getting started</strong>: Hastie, Tibshirani &amp; Friedman, <em>The Elements of Statistical Learning</em> (2009), chapters 5 and 9</li>
+<li><strong>GAMs in practice</strong>: Wood, <em>Generalized Additive Models: An Introduction with R</em> (2017)</li>
+<li><strong>History</strong>: Hastie &amp; Tibshirani, <em>Generalized Additive Models</em> (1990)</li>
+<li><strong>Normalization of real data</strong>: Carslaw, Beevers &amp; Tate, <em>Atmospheric Environment</em> (2007)</li>
+<li><strong>Partial dependence</strong>: Friedman, <em>Annals of Statistics</em> (2001)</li>
+</ul></div><aside class="notes"><p>To go further: chapter 9 of The Elements of Statistical Learning gives a short introduction to additive models, and chapter 5 covers splines. Simon Wood's book is the main reference for everything in this course. Hastie and Tibshirani's 1990 book introduced GAMs. Carslaw and colleagues apply them to air pollution, and Friedman's 2001 paper introduces partial dependence. Thank you for following this course!</p></aside></section>
+</div><div class="deck-nav"><button class="deck-prev" aria-label="Previous slide">&#8592;</button><span class="deck-count">1 / 6</span><button class="deck-next" aria-label="Next slide">&#8594;</button></div></div>
+<div class="deck-notes"></div></div>
+<div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
+</div>
+</section>
+</div>
+<nav class="pagination"><a class="btn btn-theme" href="chapter8.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="./">All chapters</a></nav>
+</main>
+<footer class="footer">
+<div class="footer-content">
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>I made this course to illustrate my guide on GAMs. I chose Python because it is the language most people are familiar with.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request.</p></section>
+<section class="footer-section"><h2 class="footer-title">Credits</h2><p>Adapted from <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by Noam Ross, under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. Python runs in your browser with <a href='https://pyodide.org'>Pyodide</a>; models are fitted with <a href='https://github.com/dswah/pyGAM'>pyGAM</a>, plus a few helpers in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>

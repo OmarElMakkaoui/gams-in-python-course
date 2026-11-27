@@ -8,15 +8,17 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono:500|IBM+Plex+Sans:700|Lato:400,400i,700,700i&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("gams-in-python:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="assets/course.css">
 </head>
 <body>
-<a class="logo-small" href="./" title="Back to the course overview"><svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+<a class="logo-small" href="./" title="Back to the course overview"><svg class="logo-wiggle" viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div class="topbar"><button class="theme-toggle" type="button">Dark</button></div>
 <main class="content">
-<header class="header"><h1 class="title">2 - Basis Functions and Smoothing</h1><div class="chapter-desc-top"><p>A flexible curve can easily over-fit. In this chapter you will control how wiggly a GAM can be with the number of basis functions and the smoothing parameter, and let pyGAM choose the right amount of smoothing automatically.</p></div></header>
+<header class="header"><a class="back-link" href="./">&#8592; All chapters</a><h1 class="title">2 - Basis Functions and Smoothing</h1><div class="chapter-desc-top"><p>A flexible curve can easily over-fit. In this chapter you will control how wiggly a GAM can be with the number of basis functions and the smoothing parameter, and let pyGAM choose the right amount of smoothing automatically.</p></div></header>
 <div class="chapter" data-chapter="2">
 <section class="exercise wide" id="1" data-key="c2-e1">
 <h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Basis functions and smoothing</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
@@ -60,51 +62,47 @@ LinearGAM(s(0, n_splines=30)).gridsearch(X, y)
 <section class="exercise" id="2" data-key="c2-e2">
 <h2 class="ex-title"><span class="ex-id">2</span><span class="ex-title-text">Setting complexity of the motorcycle model</span></h2>
 <div class="ex-content">
-<p>The number of basis functions in a smooth has a great impact on the shapes a model can take. Here, you'll practice modifying the number of basis functions in a model and examining the results.</p>
-<p>In pyGAM the number of basis functions is the <code>n_splines</code> argument of <code>s()</code>. It must be at least 4 for the default cubic splines.</p>
+<p>The number of basis functions in a smooth has a great impact on the shapes a model can take. In pyGAM it is set with the <code>n_splines</code> argument of <code>s()</code> (at least 4 for cubic splines).</p>
 <p><strong>Instructions</strong>
-- Fit a GAM with 5 basis functions to the <code>mcycle</code> data, with <code>accel</code> as a smooth function of <code>times</code>.
-- Fit the same GAM again, but this time with 30 basis functions.
-- Use the provided <code>plot_gam()</code> calls to visualize both models.</p>
+- Fit <code>gam_mod_k5</code>, a smooth of <code>times</code> with 5 basis functions.
+- Fit <code>gam_mod_k30</code>, the same model with 30 basis functions.
+- Compare the effective degrees of freedom (EDoF) and the plots.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>LinearGAM</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>plot_gam</code></a></p>
 <div class="codeblock" data-id="02_02">
 <script type="text/plain" class="src">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Fit a GAM with 5 basis functions
-gam_mod_k5 = LinearGAM(s(0, ___)).fit(X, y)
+gam_mod_k5 = ___
+gam_mod_k30 = ___
 
-# Fit with 30 basis functions
-gam_mod_k30 = LinearGAM(___).fit(X, y)
-
-# Visualize the GAMs
-plot_gam(gam_mod_k5, X, y, residuals=True)
-plot_gam(gam_mod_k30, X, y, residuals=True)
+for m in (gam_mod_k5, gam_mod_k30):
+    print("EDoF:", round(m.statistics_["edof"], 1))
+    plot_gam(m, X, y, residuals=True)
 </script>
 <script type="text/plain" class="solution">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Fit a GAM with 5 basis functions
 gam_mod_k5 = LinearGAM(s(0, n_splines=5)).fit(X, y)
-
-# Fit with 30 basis functions
 gam_mod_k30 = LinearGAM(s(0, n_splines=30)).fit(X, y)
 
-# Visualize the GAMs
-plot_gam(gam_mod_k5, X, y, residuals=True)
-plot_gam(gam_mod_k30, X, y, residuals=True)
+for m in (gam_mod_k5, gam_mod_k30):
+    print("EDoF:", round(m.statistics_["edof"], 1))
+    plot_gam(m, X, y, residuals=True)
 </script>
-<script type="text/plain" class="test">check("gam_mod_k5" in globals() and gam_mod_k5.terms[0].n_coefs == 5, "`gam_mod_k5` should use `s(0, n_splines=5)`.")
-check("gam_mod_k30" in globals() and gam_mod_k30.terms[0].n_coefs == 30, "`gam_mod_k30` should use `s(0, n_splines=30)`.")
+<script type="text/plain" class="test">check("gam_mod_k5" in globals() and gam_mod_k5.terms[0].n_coefs == 5, "`gam_mod_k5` should have 5 basis functions.")
+check("gam_mod_k30" in globals() and gam_mod_k30.terms[0].n_coefs == 30, "`gam_mod_k30` should have 30 basis functions.")
 __success__ = "Good job! Too few basis functions and the curve can't follow the data."
 </script>
 
@@ -114,14 +112,14 @@ __success__ = "Good job! Too few basis functions and the curve can't follow the 
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><p>To specify the number of basis functions, add an <code>n_splines</code> argument to the smooth term, e.g. <code>s(0, n_splines=5)</code>.</p></div>
+<div class="hint-content" hidden><p>Look at the arguments of <code>s()</code> in the reference.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>How does the model with 5 basis functions compare to the one with 30?</p>
 <div class="choice" data-q="q2-2-1">
 <div class="option"><input type="radio" name="q2-2-1" id="q2-2-1-0" value="0"><label for="q2-2-1-0">It is more wiggly</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Fewer basis functions means fewer building blocks, so fewer possible shapes.</div></div>
-<div class="option"><input type="radio" name="q2-2-1" id="q2-2-1-1" value="1" data-correct="1"><label for="q2-2-1-1">It is too stiff to follow the dip and rebound of the data</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right. With only 5 basis functions the curve can't bend enough (its effective degrees of freedom are about 2.7), so it under-fits. With 30 it follows the data closely.</div></div>
-<div class="option"><input type="radio" name="q2-2-1" id="q2-2-1-2" value="2"><label for="q2-2-1-2">The two models are identical</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look at the two plots again: the first curve is much flatter.</div></div>
+<div class="option"><input type="radio" name="q2-2-1" id="q2-2-1-1" value="1" data-correct="1"><label for="q2-2-1-1">It is too stiff to follow the dip and rebound of the data</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right. With only 5 basis functions the curve can't bend enough (about 2.7 EDoF), so it under-fits.</div></div>
+<div class="option"><input type="radio" name="q2-2-1" id="q2-2-1-2" value="2"><label for="q2-2-1-2">The two models are identical</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Compare the EDoF values and the plots again.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
@@ -129,16 +127,15 @@ __success__ = "Good job! Too few basis functions and the curve can't follow the 
 <section class="exercise" id="3" data-key="c2-e3">
 <h2 class="ex-title"><span class="ex-id">3</span><span class="ex-title-text">Using smoothing parameters to avoid overfitting</span></h2>
 <div class="ex-content">
-<p>The smoothing parameter balances between likelihood and wiggliness to optimize model fit. In pyGAM it is called <code>lam</code> (for $\lambda$) and is set on each term. Its default value is 0.6. Here, you'll examine smoothing parameters and fit models with different fixed smoothing parameters.</p>
+<p>The smoothing parameter $\lambda$ balances fit and wiggliness. In pyGAM it is called <code>lam</code>, is set per term, and its default is 0.6.</p>
 <p><strong>Instructions</strong>
-- View the value of the smoothing parameter of the provided <code>gam_mod</code> model with its <code>lam</code> attribute.
-- Fit two models to the <code>mcycle</code> data with <code>accel</code> as a smooth function of <code>times</code> and a smoothing parameter of:
-    - 1000
-    - 0.0001
-- Visualize both models.</p>
+- Print the smoothing parameter of the default model <code>gam_mod</code>.
+- Fit <code>gam_mod_s1</code> with a smoothing parameter of 1000 and <code>gam_mod_s2</code> with 0.0001.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>LinearGAM</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>plot_gam</code></a></p>
 <div class="codeblock" data-id="02_03">
 <script type="text/plain" class="src">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
@@ -146,22 +143,17 @@ X = mcycle[["times"]]
 y = mcycle["accel"]
 
 gam_mod = LinearGAM(s(0)).fit(X, y)
+print(___)
 
-# Extract the smoothing parameter
-print("Default lam:", gam_mod.___)
+gam_mod_s1 = ___
+gam_mod_s2 = ___
 
-# Fix the smoothing parameter at 1000
-gam_mod_s1 = LinearGAM(s(0, ___)).fit(X, y)
-
-# Fix the smoothing parameter at 0.0001
-gam_mod_s2 = LinearGAM(___).fit(X, y)
-
-# Plot both models
 plot_gam(gam_mod_s1, X, y, residuals=True)
 plot_gam(gam_mod_s2, X, y, residuals=True)
 </script>
 <script type="text/plain" class="solution">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
@@ -169,23 +161,17 @@ X = mcycle[["times"]]
 y = mcycle["accel"]
 
 gam_mod = LinearGAM(s(0)).fit(X, y)
+print(gam_mod.lam)
 
-# Extract the smoothing parameter
-print("Default lam:", gam_mod.lam)
-
-# Fix the smoothing parameter at 1000
 gam_mod_s1 = LinearGAM(s(0, lam=1000)).fit(X, y)
-
-# Fix the smoothing parameter at 0.0001
 gam_mod_s2 = LinearGAM(s(0, lam=0.0001)).fit(X, y)
 
-# Plot both models
 plot_gam(gam_mod_s1, X, y, residuals=True)
 plot_gam(gam_mod_s2, X, y, residuals=True)
 </script>
-<script type="text/plain" class="test">check(".lam" in __code__, "Print the smoothing parameter with `gam_mod.lam`.")
-check("gam_mod_s1" in globals() and abs(gam_mod_s1.terms[0].lam[0] - 1000) < 1e-9, "`gam_mod_s1` should use `s(0, lam=1000)`.")
-check("gam_mod_s2" in globals() and abs(gam_mod_s2.terms[0].lam[0] - 0.0001) < 1e-12, "`gam_mod_s2` should use `s(0, lam=0.0001)`.")
+<script type="text/plain" class="test">check(".lam" in __code__, "Print the smoothing parameter of `gam_mod`.")
+check("gam_mod_s1" in globals() and abs(gam_mod_s1.terms[0].lam[0] - 1000) < 1e-9, "`gam_mod_s1` should use a smoothing parameter of 1000.")
+check("gam_mod_s2" in globals() and abs(gam_mod_s2.terms[0].lam[0] - 0.0001) < 1e-12, "`gam_mod_s2` should use a smoothing parameter of 0.0001.")
 __success__ = "Nice! A big lambda gives a stiff curve; a tiny lambda lets it chase the noise."
 </script>
 
@@ -195,15 +181,12 @@ __success__ = "Nice! A big lambda gives a stiff curve; a tiny lambda lets it cha
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><ul>
-<li>The smoothing parameter of a fitted model is in <code>gam_mod.lam</code>.</li>
-<li>To set a smoothing parameter, use the <code>lam</code> argument of the term: <code>s(0, lam=1000)</code>.</li>
-</ul></div>
+<div class="hint-content" hidden><p>Fitted models expose their smoothing parameters as an attribute; terms accept one as an argument.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Which smoothing parameter gives a curve that chases the noise in the data?</p>
 <div class="choice" data-q="q2-3-1">
-<div class="option"><input type="radio" name="q2-3-1" id="q2-3-1-0" value="0"><label for="q2-3-1-0">lam=1000</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> A large <code>lam</code> puts a big penalty on wiggliness, so that curve is very smooth (almost too smooth).</div></div>
+<div class="option"><input type="radio" name="q2-3-1" id="q2-3-1-0" value="0"><label for="q2-3-1-0">lam=1000</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> A large <code>lam</code> puts a big penalty on wiggliness, so that curve is very smooth.</div></div>
 <div class="option"><input type="radio" name="q2-3-1" id="q2-3-1-1" value="1" data-correct="1"><label for="q2-3-1-1">lam=0.0001</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes. A tiny penalty lets the curve be as wiggly as its basis functions allow, so it starts fitting noise.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
@@ -212,49 +195,44 @@ __success__ = "Nice! A big lambda gives a stiff curve; a tiny lambda lets it cha
 <section class="exercise" id="4" data-key="c2-e4">
 <h2 class="ex-title"><span class="ex-id">4</span><span class="ex-title-text">Complexity and smoothing together</span></h2>
 <div class="ex-content">
-<p>The number of basis functions and the smoothing parameters interact to control the wiggliness of a smooth function. Here you will see how changing both together affects model behavior.</p>
+<p>The number of basis functions and the smoothing parameter interact to control the wiggliness of a smooth.</p>
 <p><strong>Instructions</strong>
-- Fit a GAM to the <code>mcycle</code> data with <code>accel</code> as a smooth function of <code>times</code> with 50 basis functions and a smoothing parameter of 0.0001.
-- Print its effective degrees of freedom (EDoF), a measure of wiggliness, stored in <code>statistics_["edof"]</code>.
-- Visualize the model.</p>
+- Fit <code>gam_mod_sk</code> with 50 basis functions and a smoothing parameter of 0.0001.
+- Print its effective degrees of freedom.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>statistics_</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>plot_gam</code></a></p>
 <div class="codeblock" data-id="02_04">
 <script type="text/plain" class="src">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Fit the GAM with 50 basis functions and lam = 0.0001
-gam_mod_sk = LinearGAM(s(0, n_splines=___, lam=___)).fit(X, y)
+gam_mod_sk = ___
 
-# Effective degrees of freedom
-print("EDoF:", round(gam_mod_sk.statistics_["___"], 1))
-
-# Visualize the model
+print("EDoF:", ___)
 plot_gam(gam_mod_sk, X, y, residuals=True)
 </script>
 <script type="text/plain" class="solution">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Fit the GAM with 50 basis functions and lam = 0.0001
 gam_mod_sk = LinearGAM(s(0, n_splines=50, lam=0.0001)).fit(X, y)
 
-# Effective degrees of freedom
-print("EDoF:", round(gam_mod_sk.statistics_["edof"], 1))
-
-# Visualize the model
+print("EDoF:", gam_mod_sk.statistics_["edof"])
 plot_gam(gam_mod_sk, X, y, residuals=True)
 </script>
-<script type="text/plain" class="test">check("gam_mod_sk" in globals(), "Did you fit `gam_mod_sk`?")
-check(gam_mod_sk.terms[0].n_coefs == 50, "Use 50 basis functions: `n_splines=50`.")
-check(abs(gam_mod_sk.terms[0].lam[0] - 0.0001) < 1e-12, "Use a smoothing parameter of 0.0001: `lam=0.0001`.")
+<script type="text/plain" class="test">check("gam_mod_sk" in globals(), "Fit `gam_mod_sk`.")
+check(gam_mod_sk.terms[0].n_coefs == 50, "Use 50 basis functions.")
+check(abs(gam_mod_sk.terms[0].lam[0] - 0.0001) < 1e-12, "Use a smoothing parameter of 0.0001.")
+check("edof" in __code__, "Print the effective degrees of freedom.")
 __success__ = "Well done! Many basis functions and almost no penalty: a very wiggly, over-fitted curve."
 </script>
 
@@ -264,16 +242,13 @@ __success__ = "Well done! Many basis functions and almost no penalty: a very wig
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><ul>
-<li>Set both arguments in the term: <code>s(0, n_splines=50, lam=0.0001)</code>.</li>
-<li>Effective degrees of freedom: <code>gam_mod.statistics_["edof"]</code>.</li>
-</ul></div>
+<div class="hint-content" hidden><p>The EDoF are in <code>statistics_</code>; print the dictionary's keys if you're not sure of the name.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>The model has close to 50 effective degrees of freedom. What does that tell you?</p>
 <div class="choice" data-q="q2-4-1">
-<div class="option"><input type="radio" name="q2-4-1" id="q2-4-1-0" value="0" data-correct="1"><label for="q2-4-1-0">The model is nearly unpenalized and over-fits</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. With a tiny penalty, almost every basis function is used freely, so the curve wiggles through the noise. A good model for these data needs far fewer degrees of freedom.</div></div>
-<div class="option"><input type="radio" name="q2-4-1" id="q2-4-1-1" value="1"><label for="q2-4-1-1">The model is very smooth</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> A very smooth curve would have few effective degrees of freedom, close to 1 for a straight line.</div></div>
+<div class="option"><input type="radio" name="q2-4-1" id="q2-4-1-0" value="0" data-correct="1"><label for="q2-4-1-0">The model is nearly unpenalized and over-fits</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. Almost every basis function is used freely, so the curve wiggles through the noise.</div></div>
+<div class="option"><input type="radio" name="q2-4-1" id="q2-4-1-1" value="1"><label for="q2-4-1-1">The model is very smooth</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> A very smooth curve would have few effective degrees of freedom, about 2 for a straight line.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
@@ -281,47 +256,45 @@ __success__ = "Well done! Many basis functions and almost no penalty: a very wig
 <section class="exercise" id="5" data-key="c2-e5">
 <h2 class="ex-title"><span class="ex-id">5</span><span class="ex-title-text">Letting pyGAM choose the smoothing</span></h2>
 <div class="ex-content">
-<p>In practice, we rarely set the smoothing parameter by hand. In R, <code>mgcv</code> chooses it automatically, for example with REML. In pyGAM, the <code>gridsearch()</code> method tries a grid of <code>lam</code> values and keeps the one with the best <strong>GCV</strong> score (generalized cross-validation), which estimates how well the model would predict new data.</p>
+<p>In practice we rarely set the smoothing parameter by hand. In R, <code>mgcv</code> chooses it with REML. In pyGAM, a model method tries a grid of <code>lam</code> values and keeps the one with the best <strong>GCV</strong> score (generalized cross-validation, an estimate of prediction error).</p>
 <p><strong>Instructions</strong>
-- Fit the motorcycle model with <code>gridsearch()</code> instead of <code>fit()</code>.
-- Print the chosen smoothing parameter and the effective degrees of freedom.
-- Plot the model.</p>
+- Fit <code>gam_mod</code> letting pyGAM choose the smoothing parameter (pass <code>progress=False</code> to hide the progress bar).
+- Print the chosen smoothing parameter and the EDoF.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.gridsearch" target="_blank" rel="noopener"><code>gridsearch</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>LinearGAM</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>plot_gam</code></a></p>
 <div class="codeblock" data-id="02_05">
 <script type="text/plain" class="src">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Let pyGAM choose the smoothing parameter
-gam_mod = LinearGAM(s(0)).___(X, y, progress=False)
+gam_mod = ___
 
-print("Chosen lam:", gam_mod.lam)
-print("EDoF:", round(gam_mod.statistics_["edof"], 1))
-
+print("Chosen lam:", ___)
+print("EDoF:", ___)
 plot_gam(gam_mod, X, y, residuals=True)
 </script>
 <script type="text/plain" class="solution">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Let pyGAM choose the smoothing parameter
 gam_mod = LinearGAM(s(0)).gridsearch(X, y, progress=False)
 
 print("Chosen lam:", gam_mod.lam)
-print("EDoF:", round(gam_mod.statistics_["edof"], 1))
-
+print("EDoF:", gam_mod.statistics_["edof"])
 plot_gam(gam_mod, X, y, residuals=True)
 </script>
-<script type="text/plain" class="test">check("gridsearch" in __code__, "Fit the model with `.gridsearch(X, y)`.")
-check(abs(gam_mod.terms[0].lam[0] - 0.6) > 1e-6, "The smoothing parameter should have been chosen by `gridsearch()`.")
-__success__ = "Great! gridsearch() picked the smoothing parameter for you."
+<script type="text/plain" class="test">check("gridsearch" in __code__, "Let pyGAM choose the smoothing parameter.")
+check(abs(gam_mod.terms[0].lam[0] - 0.6) > 1e-6, "The smoothing parameter should have been chosen automatically.")
+__success__ = "Great! The smoothing parameter was picked for you."
 </script>
 
 <div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
@@ -330,17 +303,14 @@ __success__ = "Great! gridsearch() picked the smoothing parameter for you."
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><ul>
-<li><code>LinearGAM(s(0)).gridsearch(X, y)</code> fits the model for several values of <code>lam</code>. <code>progress=False</code> hides the progress bar.</li>
-<li>The chosen value is in <code>gam_mod.lam</code>.</li>
-</ul></div>
+<div class="hint-content" hidden><p>Look for the fitting method that searches over <code>lam</code> in the <code>LinearGAM</code> reference.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Why is choosing the smoothing parameter automatically a good idea?</p>
 <div class="choice" data-q="q2-5-1">
 <div class="option"><input type="radio" name="q2-5-1" id="q2-5-1-0" value="0"><label for="q2-5-1-0">It always produces a straight line</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> No: it produces whatever amount of wiggliness the data support.</div></div>
-<div class="option"><input type="radio" name="q2-5-1" id="q2-5-1-1" value="1" data-correct="1"><label for="q2-5-1-1">It balances fit and wiggliness using the data, avoiding both under- and over-fitting</label><div class="answer correct" hidden><strong class="answer-label"></strong> Exactly. Combined with a generous number of basis functions, automatic smoothness selection is the recommended way to fit GAMs.</div></div>
-<div class="option"><input type="radio" name="q2-5-1" id="q2-5-1-2" value="2"><label for="q2-5-1-2">It makes the model fit the data points perfectly</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> A perfect fit to the data points would be massive over-fitting.</div></div>
+<div class="option"><input type="radio" name="q2-5-1" id="q2-5-1-1" value="1" data-correct="1"><label for="q2-5-1-1">It balances fit and wiggliness using the data</label><div class="answer correct" hidden><strong class="answer-label"></strong> Exactly. With a generous number of basis functions, automatic smoothness selection is the recommended way to fit GAMs.</div></div>
+<div class="option"><input type="radio" name="q2-5-1" id="q2-5-1-2" value="2"><label for="q2-5-1-2">It makes the curve go through every data point</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> That would be massive over-fitting.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
@@ -350,9 +320,9 @@ __success__ = "Great! gridsearch() picked the smoothing parameter for you."
 </main>
 <footer class="footer">
 <div class="footer-content">
-<section class="footer-section"><h2 class="footer-title">About this course</h2><p>This is a free, open source course on fitting, visualizing, understanding, and predicting from Generalized Additive Models in Python. It is a Python adaptation of <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by <a href='https://www.noamross.net/'>Noam Ross</a>, licensed under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. The structure, explanations, datasets and several figures come from his course, which itself grew out of teaching with David Miller, Gavin L. Simpson and Eric J. Pedersen, on a web framework designed by Ines Montani. The text and code were changed to use Python and pyGAM, and the material was reorganised into eight chapters.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request if you find something that could be fixed or improved.</p></section>
-<section class="footer-section"><h2 class="footer-title">About</h2><p>This Python version is maintained by <a href='https://github.com/OmarElMakkaoui'>Omar El Makkaoui</a>. Python runs in your browser through Pyodide, and models are fitted with pyGAM. A few helpers that mirror mgcv functions pyGAM lacks (plot_gam, gam_check, concurvity, vis_gam) live in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p><p><a rel='license' href='https://creativecommons.org/licenses/by/4.0/'><img alt='Creative Commons License CC BY 4.0' src='https://i.creativecommons.org/l/by/4.0/88x31.png' width='88' height='31'/></a></p></section>
-<ul class="footer-links"><li class="footer-link"><a href="https://noamross.github.io/gams-in-r-course/">Original R course by Noam Ross</a></li> <li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source Code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>I made this course to illustrate my guide on GAMs. I chose Python because it is the language most people are familiar with.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request.</p></section>
+<section class="footer-section"><h2 class="footer-title">Credits</h2><p>Adapted from <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by Noam Ross, under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. Python runs in your browser with <a href='https://pyodide.org'>Pyodide</a>; models are fitted with <a href='https://github.com/dswah/pyGAM'>pyGAM</a>, plus a few helpers in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
 </div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>

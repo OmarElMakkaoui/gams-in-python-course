@@ -219,6 +219,53 @@ def logistic():
     gamtools.plot_gam(g, X, terms=[0, 1, 6], figsize=(12, 3.4)); save("logodds")
     gamtools.plot_gam(g, X, terms=[0, 1, 6], trans=expit, shift=True, figsize=(12, 3.4)); save("prob-shift")
 
+@fig
+def normalization():
+    d = pd.read_csv("data/pollution.csv")
+    X = d[["t", "wind", "temp"]].to_numpy(); y = d.log_no2.to_numpy()
+    m = LinearGAM(s(0, n_splines=8) + s(1) + s(2), lam=15.8489).fit(X, y)
+    TEAL, AMBER = "#1d7a72", "#d9822b"
+    yr2 = d.year == 2025
+    # raw series with yearly means
+    plt.figure(figsize=(8, 3.4))
+    plt.scatter(d.t, y, s=6, c=np.where(yr2, AMBER, TEAL), alpha=.6)
+    for yy, col, (a, b) in [(2024, TEAL, (0, 1)), (2025, AMBER, (1, 2))]:
+        plt.hlines(y[d.year == yy].mean(), a, b, color=col, lw=3)
+    plt.text(1.5, 4.75, "windier year", ha="center", color=AMBER)
+    plt.xlabel("time (years)"); plt.ylabel("log NO2")
+    save("pollution-raw")
+    # fiche figure 3
+    gw = m.partial_dependence(term=1, X=X); gw -= gw.mean()
+    gt = m.partial_dependence(term=2, X=X); gt -= gt.mean()
+    tg = np.linspace(0, 2, 200)
+    G = np.column_stack([tg, np.zeros(200), np.zeros(200)])
+    mu_adj = m.coef_[-1] + m.partial_dependence(term=0, X=G) + m.partial_dependence(term=1, X=X).mean() + m.partial_dependence(term=2, X=X).mean()
+    fig_, ax = plt.subplots(3, 1, figsize=(8, 7), sharex=True)
+    ax[0].scatter(d.t, y, s=5, color="#555", alpha=.5); ax[0].set_ylabel("observed")
+    ax[1].scatter(d.t, gw + gt, s=5, color=AMBER, alpha=.6); ax[1].axhline(0, color="#999", lw=1); ax[1].set_ylabel("weather effect")
+    ax[2].scatter(d.t, y - gw - gt, s=5, color="#555", alpha=.5, label="adjusted observations")
+    ax[2].plot(tg, mu_adj, color=TEAL, lw=3, label="adjusted prediction")
+    ax[2].set_ylabel("adjusted"); ax[2].set_xlabel("time (years)"); ax[2].legend(frameon=False, loc="upper right")
+    for a in (ax[0], ax[2]): a.set_ylim(ax[0].get_ylim())
+    save("pollution-adjusted")
+    # reference shift: additive vs interaction
+    mi = LinearGAM(te(0, 1, n_splines=[8, 6]) + s(2)).gridsearch(X, y, progress=False)
+    def ref(model, w, tt):
+        return model.predict(np.column_stack([tg, np.full(200, w), np.full(200, tt)]))
+    fig_, ax = plt.subplots(1, 2, figsize=(10, 3.4), sharey=True)
+    for a, model, title in [(ax[0], m, "additive: curves are parallel"), (ax[1], mi, "interaction: the shape changes")]:
+        a.plot(tg, ref(model, 3, 15), color=TEAL, lw=2.5, label="z* = 3 m/s, 15 °C")
+        a.plot(tg, ref(model, 6, 5), color=AMBER, lw=2.5, label="z** = 6 m/s, 5 °C")
+        a.set_title(title, fontsize=11); a.set_xlabel("time (years)")
+    ax[0].set_ylabel("prediction at reference"); ax[0].legend(frameon=False)
+    save("reference-shift")
+    # limit (a): temperature follows the season
+    doy = pd.to_datetime(d.date).dt.dayofyear
+    plt.figure(figsize=(6, 3.4))
+    plt.scatter(doy, d.temp, s=6, color=TEAL, alpha=.6)
+    plt.xlabel("day of the year"); plt.ylabel("temperature (°C)")
+    save("correlated-covariates")
+
 if __name__ == "__main__":
     which = sys.argv[1:] or list(FIGS)
     for name in which:

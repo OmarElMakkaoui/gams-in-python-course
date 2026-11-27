@@ -17,18 +17,16 @@ id: 2
 
 <exercise id="2" title="Setting complexity of the motorcycle model">
 
-The number of basis functions in a smooth has a great impact on the shapes a model can take. Here, you'll practice modifying the number of basis functions in a model and examining the results.
-
-In pyGAM the number of basis functions is the `n_splines` argument of `s()`. It must be at least 4 for the default cubic splines.
+The number of basis functions in a smooth has a great impact on the shapes a model can take. In pyGAM it is set with the `n_splines` argument of `s()` (at least 4 for cubic splines).
 
 **Instructions**
-- Fit a GAM with 5 basis functions to the `mcycle` data, with `accel` as a smooth function of `times`.
-- Fit the same GAM again, but this time with 30 basis functions.
-- Use the provided `plot_gam()` calls to visualize both models.
+- Fit `gam_mod_k5`, a smooth of `times` with 5 basis functions.
+- Fit `gam_mod_k30`, the same model with 30 basis functions.
+- Compare the effective degrees of freedom (EDoF) and the plots.
 
-<codeblock id="02_02">
+<codeblock id="02_02" refs="s LinearGAM plot_gam">
 
-To specify the number of basis functions, add an `n_splines` argument to the smooth term, e.g. `s(0, n_splines=5)`.
+Look at the arguments of `s()` in the reference.
 
 </codeblock>
 
@@ -42,12 +40,12 @@ Fewer basis functions means fewer building blocks, so fewer possible shapes.
 </opt>
 <opt text="It is too stiff to follow the dip and rebound of the data" correct="true">
 
-Right. With only 5 basis functions the curve can't bend enough (its effective degrees of freedom are about 2.7), so it under-fits. With 30 it follows the data closely.
+Right. With only 5 basis functions the curve can't bend enough (about 2.7 EDoF), so it under-fits.
 
 </opt>
 <opt text="The two models are identical">
 
-Look at the two plots again: the first curve is much flatter.
+Compare the EDoF values and the plots again.
 
 </opt>
 </choice>
@@ -56,19 +54,15 @@ Look at the two plots again: the first curve is much flatter.
 
 <exercise id="3" title="Using smoothing parameters to avoid overfitting">
 
-The smoothing parameter balances between likelihood and wiggliness to optimize model fit. In pyGAM it is called `lam` (for $\lambda$) and is set on each term. Its default value is 0.6. Here, you'll examine smoothing parameters and fit models with different fixed smoothing parameters.
+The smoothing parameter $\lambda$ balances fit and wiggliness. In pyGAM it is called `lam`, is set per term, and its default is 0.6.
 
 **Instructions**
-- View the value of the smoothing parameter of the provided `gam_mod` model with its `lam` attribute.
-- Fit two models to the `mcycle` data with `accel` as a smooth function of `times` and a smoothing parameter of:
-    - 1000
-    - 0.0001
-- Visualize both models.
+- Print the smoothing parameter of the default model `gam_mod`.
+- Fit `gam_mod_s1` with a smoothing parameter of 1000 and `gam_mod_s2` with 0.0001.
 
-<codeblock id="02_03">
+<codeblock id="02_03" refs="s LinearGAM plot_gam">
 
-- The smoothing parameter of a fitted model is in `gam_mod.lam`.
-- To set a smoothing parameter, use the `lam` argument of the term: `s(0, lam=1000)`.
+Fitted models expose their smoothing parameters as an attribute; terms accept one as an argument.
 
 </codeblock>
 
@@ -77,7 +71,7 @@ Which smoothing parameter gives a curve that chases the noise in the data?
 <choice>
 <opt text="lam=1000">
 
-A large `lam` puts a big penalty on wiggliness, so that curve is very smooth (almost too smooth).
+A large `lam` puts a big penalty on wiggliness, so that curve is very smooth.
 
 </opt>
 <opt text="lam=0.0001" correct="true">
@@ -91,17 +85,15 @@ Yes. A tiny penalty lets the curve be as wiggly as its basis functions allow, so
 
 <exercise id="4" title="Complexity and smoothing together">
 
-The number of basis functions and the smoothing parameters interact to control the wiggliness of a smooth function. Here you will see how changing both together affects model behavior.
+The number of basis functions and the smoothing parameter interact to control the wiggliness of a smooth.
 
 **Instructions**
-- Fit a GAM to the `mcycle` data with `accel` as a smooth function of `times` with 50 basis functions and a smoothing parameter of 0.0001.
-- Print its effective degrees of freedom (EDoF), a measure of wiggliness, stored in `statistics_["edof"]`.
-- Visualize the model.
+- Fit `gam_mod_sk` with 50 basis functions and a smoothing parameter of 0.0001.
+- Print its effective degrees of freedom.
 
-<codeblock id="02_04">
+<codeblock id="02_04" refs="s statistics_ plot_gam">
 
-- Set both arguments in the term: `s(0, n_splines=50, lam=0.0001)`.
-- Effective degrees of freedom: `gam_mod.statistics_["edof"]`.
+The EDoF are in `statistics_`; print the dictionary's keys if you're not sure of the name.
 
 </codeblock>
 
@@ -110,12 +102,12 @@ The model has close to 50 effective degrees of freedom. What does that tell you?
 <choice>
 <opt text="The model is nearly unpenalized and over-fits" correct="true">
 
-Correct. With a tiny penalty, almost every basis function is used freely, so the curve wiggles through the noise. A good model for these data needs far fewer degrees of freedom.
+Correct. Almost every basis function is used freely, so the curve wiggles through the noise.
 
 </opt>
 <opt text="The model is very smooth">
 
-A very smooth curve would have few effective degrees of freedom, close to 1 for a straight line.
+A very smooth curve would have few effective degrees of freedom, about 2 for a straight line.
 
 </opt>
 </choice>
@@ -124,17 +116,15 @@ A very smooth curve would have few effective degrees of freedom, close to 1 for 
 
 <exercise id="5" title="Letting pyGAM choose the smoothing">
 
-In practice, we rarely set the smoothing parameter by hand. In R, `mgcv` chooses it automatically, for example with REML. In pyGAM, the `gridsearch()` method tries a grid of `lam` values and keeps the one with the best **GCV** score (generalized cross-validation), which estimates how well the model would predict new data.
+In practice we rarely set the smoothing parameter by hand. In R, `mgcv` chooses it with REML. In pyGAM, a model method tries a grid of `lam` values and keeps the one with the best **GCV** score (generalized cross-validation, an estimate of prediction error).
 
 **Instructions**
-- Fit the motorcycle model with `gridsearch()` instead of `fit()`.
-- Print the chosen smoothing parameter and the effective degrees of freedom.
-- Plot the model.
+- Fit `gam_mod` letting pyGAM choose the smoothing parameter (pass `progress=False` to hide the progress bar).
+- Print the chosen smoothing parameter and the EDoF.
 
-<codeblock id="02_05">
+<codeblock id="02_05" refs="gridsearch LinearGAM plot_gam">
 
-- `LinearGAM(s(0)).gridsearch(X, y)` fits the model for several values of `lam`. `progress=False` hides the progress bar.
-- The chosen value is in `gam_mod.lam`.
+Look for the fitting method that searches over `lam` in the `LinearGAM` reference.
 
 </codeblock>
 
@@ -146,14 +136,14 @@ Why is choosing the smoothing parameter automatically a good idea?
 No: it produces whatever amount of wiggliness the data support.
 
 </opt>
-<opt text="It balances fit and wiggliness using the data, avoiding both under- and over-fitting" correct="true">
+<opt text="It balances fit and wiggliness using the data" correct="true">
 
-Exactly. Combined with a generous number of basis functions, automatic smoothness selection is the recommended way to fit GAMs.
+Exactly. With a generous number of basis functions, automatic smoothness selection is the recommended way to fit GAMs.
 
 </opt>
-<opt text="It makes the model fit the data points perfectly">
+<opt text="It makes the curve go through every data point">
 
-A perfect fit to the data points would be massive over-fitting.
+That would be massive over-fitting.
 
 </opt>
 </choice>

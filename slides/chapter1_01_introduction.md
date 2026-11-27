@@ -4,9 +4,9 @@ type: slides
 
 # Introduction to Generalized Additive Models
 
-Adapted from Noam Ross's GAMs in R course
+Omar El Makkaoui
 
-Notes: Welcome! This course teaches you how to use Generalized Additive Models, or GAMs, in Python. GAMs are versatile models for analyzing and understanding complex, multifaceted, non-linear relationships. The course follows the structure of Noam Ross's free course "GAMs in R", rewritten so that every example runs in Python, right here in your browser.
+Notes: Welcome! This course teaches you how to use Generalized Additive Models, or GAMs, in Python. GAMs are versatile models for analyzing and understanding complex, multifaceted, non-linear relationships. Every example runs in Python, right here in your browser.
 
 ---
 

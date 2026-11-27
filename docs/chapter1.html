@@ -8,15 +8,17 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono:500|IBM+Plex+Sans:700|Lato:400,400i,700,700i&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("gams-in-python:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="assets/course.css">
 </head>
 <body>
-<a class="logo-small" href="./" title="Back to the course overview"><svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+<a class="logo-small" href="./" title="Back to the course overview"><svg class="logo-wiggle" viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div class="topbar"><button class="theme-toggle" type="button">Dark</button></div>
 <main class="content">
-<header class="header"><h1 class="title">1 - Introduction to Generalized Additive Models</h1><div class="chapter-desc-top"><p>Discover why straight lines are not always enough. You will fit a linear model and a Generalized Additive Model to motorcycle crash data, see how much better the flexible model fits, and look inside it at the basis functions that make up a smooth curve.</p></div></header>
+<header class="header"><a class="back-link" href="./">&#8592; All chapters</a><h1 class="title">1 - Introduction to Generalized Additive Models</h1><div class="chapter-desc-top"><p>Discover why straight lines are not always enough. You will fit a linear model and a Generalized Additive Model to motorcycle crash data, see how much better the flexible model fits, and look inside it at the basis functions that make up a smooth curve.</p></div></header>
 <div class="chapter" data-chapter="1">
 <section class="exercise wide" id="1" data-key="c1-e1">
 <h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Introduction</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
@@ -24,7 +26,7 @@
 <div class="deck">
 <div class="deck-main"><div class="deck-slides">
 <section class="slide slide-title"><div class="slide-body"><h1>Introduction to Generalized Additive Models</h1>
-<p>Adapted from Noam Ross's GAMs in R course</p></div><aside class="notes"><p>Welcome! This course teaches you how to use Generalized Additive Models, or GAMs, in Python. GAMs are versatile models for analyzing and understanding complex, multifaceted, non-linear relationships. The course follows the structure of Noam Ross's free course "GAMs in R", rewritten so that every example runs in Python, right here in your browser.</p></aside></section>
+<p>Omar El Makkaoui</p></div><aside class="notes"><p>Welcome! This course teaches you how to use Generalized Additive Models, or GAMs, in Python. GAMs are versatile models for analyzing and understanding complex, multifaceted, non-linear relationships. Every example runs in Python, right here in your browser.</p></aside></section>
 <section class="slide" hidden><div class="slide-body"><h1>Trade-offs in Model Building</h1>
 <p><img alt="Slider from interpretable to flexible models" src="assets/images/tradeoff-slider.png" /></p></div><aside class="notes"><p>Whenever we build statistical models, we face a trade-off between flexibility and interpretability. GAMs offer a middle ground between simple models, such as those we fit with linear regression, and more complex machine learning models like neural networks.</p>
 <p>Linear models are easy to interpret and to use for inference: it is easy to understand the meaning of their parameters. However, we often need to model more complex phenomena than can be represented by linear relationships.</p>
@@ -58,38 +60,34 @@ gam_mod.coef_
 <section class="exercise" id="2" data-key="c1-e2">
 <h2 class="ex-title"><span class="ex-id">2</span><span class="ex-title-text">How the exercises work</span></h2>
 <div class="ex-content">
-<p>Every exercise in this course has a code box like the one below. The code is real Python, and it runs <strong>inside your browser</strong>: press <strong>Run Code</strong> (or <strong>Shift + Enter</strong> inside the box) and the result appears in the dark <strong>OUTPUT</strong> panel, including plots.</p>
-<p>The first run takes about 20 seconds because your browser downloads Python, numpy, pandas, matplotlib and <a href="https://github.com/dswah/pyGAM">pyGAM</a>. After that, runs are fast.</p>
-<p>When an exercise has blanks written as <code>___</code>, replace them with your own code. <strong>Submit</strong> checks your answer, <strong>Show hints</strong> gives you a nudge, <strong>Show solution</strong> fills in the answer, and <strong>Reset</strong> brings back the starting code.</p>
+<p>Every exercise has a code box like the one below. The code is real Python and it runs <strong>inside your browser</strong>: press <strong>Run Code</strong> (or <strong>Shift + Enter</strong> in the box) and the result appears in the <strong>OUTPUT</strong> panel, plots included. The first run takes about 20 seconds while your browser loads Python, numpy, pandas, matplotlib and pyGAM; after that, runs are fast.</p>
+<p>Replace each <code>___</code> with your own code. <strong>Submit</strong> checks your answer, <strong>Show hints</strong> gives a nudge, <strong>Show solution</strong> fills in the answer and <strong>Reset</strong> restores the starting code. Each exercise lists the functions you need under <strong>Reference</strong>: follow the links to their documentation.</p>
+<p>The data, <code>mcycle</code>, are measurements of the head acceleration of a crash-test dummy during a motorcycle crash (<a href="https://www.rdocumentation.org/packages/MASS/topics/mcycle"><code>MASS::mcycle</code></a> in R): <code>times</code> in milliseconds after impact, and <code>accel</code> in g.</p>
 <p><strong>Instructions</strong>
-- Load the <code>pandas</code> library with its usual alias <code>pd</code>.
-- Read the motorcycle crash data from the file <code>"data/mcycle.csv"</code> with <code>pd.read_csv()</code>.
-- Run the code and look at the first rows and the size of the data.</p>
+- Find the time (in ms) at which the head acceleration is at its lowest, and store it in <code>t_min</code>.</p>
+<p class="refs">Reference: <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html" target="_blank" rel="noopener"><code>read_csv</code></a> <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.idxmin.html" target="_blank" rel="noopener"><code>idxmin</code></a></p>
 <div class="codeblock" data-id="01_02">
-<script type="text/plain" class="src"># Load pandas with its usual alias
-import ___ as pd
+<script type="text/plain" class="src">import pandas as pd
 
-# Read the data
-mcycle = pd.___("data/mcycle.csv")
-
-# Look at the first rows and the shape (rows, columns)
-print(mcycle.head())
-mcycle.shape
-</script>
-<script type="text/plain" class="solution"># Load pandas with its usual alias
-import pandas as pd
-
-# Read the data
 mcycle = pd.read_csv("data/mcycle.csv")
-
-# Look at the first rows and the shape (rows, columns)
 print(mcycle.head())
-mcycle.shape
+print(mcycle.shape)
+
+t_min = ___
+t_min
 </script>
-<script type="text/plain" class="test">check("mcycle" in globals(), "Did you create the `mcycle` DataFrame?")
-check(isinstance(mcycle, pd.DataFrame), "`mcycle` should be a pandas DataFrame read with `pd.read_csv()`.")
-check(list(mcycle.columns) == ["times", "accel"], "Did you read the file `data/mcycle.csv`?")
-__success__ = "Well done! You have the motorcycle crash data loaded and ready to model."
+<script type="text/plain" class="solution">import pandas as pd
+
+mcycle = pd.read_csv("data/mcycle.csv")
+print(mcycle.head())
+print(mcycle.shape)
+
+t_min = mcycle.loc[mcycle["accel"].idxmin(), "times"]
+t_min
+</script>
+<script type="text/plain" class="test">check("t_min" in globals(), "Store the answer in `t_min`.")
+check(abs(float(t_min) - 21.2) < 1e-9, "`t_min` should be the value of `times` where `accel` is lowest.")
+__success__ = "Well done! The strongest deceleration happens about 21 ms after impact."
 </script>
 
 <div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
@@ -98,17 +96,14 @@ __success__ = "Well done! You have the motorcycle crash data loaded and ready to
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><ul>
-<li>Libraries are loaded with <code>import library as alias</code>, e.g. <code>import numpy as np</code>.</li>
-<li><code>pd.read_csv("path/to/file.csv")</code> reads a CSV file into a DataFrame.</li>
-</ul></div>
+<div class="hint-content" hidden><p>Find the row label of the minimum of <code>accel</code>, then look up <code>times</code> in that row.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
-<p>How many observations (rows) does the <code>mcycle</code> data set contain?</p>
+<p>At what moment is the deceleration strongest?</p>
 <div class="choice" data-q="q1-2-1">
-<div class="option"><input type="radio" name="q1-2-1" id="q1-2-1-0" value="0"><label for="q1-2-1-0">2</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> That is the number of columns: <code>times</code> and <code>accel</code>.</div></div>
-<div class="option"><input type="radio" name="q1-2-1" id="q1-2-1-1" value="1" data-correct="1"><label for="q1-2-1-1">133</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right: <code>mcycle.shape</code> returns <code>(133, 2)</code>, so 133 measurements of 2 variables.</div></div>
-<div class="option"><input type="radio" name="q1-2-1" id="q1-2-1-2" value="2"><label for="q1-2-1-2">1000</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look at the first number returned by <code>mcycle.shape</code>.</div></div>
+<div class="option"><input type="radio" name="q1-2-1" id="q1-2-1-0" value="0"><label for="q1-2-1-0">Right at impact (about 2 ms)</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> At the start, the acceleration is still close to zero.</div></div>
+<div class="option"><input type="radio" name="q1-2-1" id="q1-2-1-1" value="1" data-correct="1"><label for="q1-2-1-1">About 21 ms after impact</label><div class="answer correct" hidden><strong class="answer-label"></strong> Right: the head reaches about -134 g at 21.2 ms, then rebounds. Keep this dip and rebound in mind for the next exercises.</div></div>
+<div class="option"><input type="radio" name="q1-2-1" id="q1-2-1-2" value="2"><label for="q1-2-1-2">At the end of the recording</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> By the end, the acceleration has settled back around zero.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
@@ -116,55 +111,51 @@ __success__ = "Well done! You have the motorcycle crash data loaded and ready to
 <section class="exercise" id="3" data-key="c1-e3">
 <h2 class="ex-title"><span class="ex-id">3</span><span class="ex-title-text">Motorcycle crash data: linear approach</span></h2>
 <div class="ex-content">
-<p>In this exercise, you will fit a linear model to a data set and visualize the results to see how well it captures relationships in the data. The data set, stored in a DataFrame named <code>mcycle</code>, contains measurements of acceleration of a crash-test dummy head during a motorcycle crash (<a href="https://www.rdocumentation.org/packages/MASS/topics/mcycle"><code>MASS::mcycle</code></a> in R). It has the acceleration (g) in the <code>accel</code> column and time (milliseconds) in the <code>times</code> column.</p>
-<p>pyGAM is our modelling library. A model is described by <strong>terms</strong>: <code>l(0)</code> is a <em>linear</em> term for the first column of the predictors <code>X</code>, so <code>LinearGAM(l(0))</code> is exactly an ordinary linear regression.</p>
+<p>In this exercise, you will fit a linear model to the <code>mcycle</code> data and see how well it captures the relationship between <code>accel</code> and <code>times</code>.</p>
+<p>pyGAM describes a model as a sum of <strong>terms</strong>. <code>l(i)</code> is a linear term for column <code>i</code> of the predictors <code>X</code>, so a model with a single linear term is an ordinary linear regression. Fitted pyGAM models store summary numbers in their <code>statistics_</code> dictionary.</p>
 <p><strong>Instructions</strong>
-- Make a scatter plot of <code>accel</code> against <code>times</code> with <code>plt.scatter()</code>.
-- Fit a linear model where <code>accel</code> is a linear function of <code>times</code> using the term <code>l(0)</code>.
-- Run the code to see the fitted line drawn over the data.</p>
+- Fit <code>lm_mod</code>, a model where <code>accel</code> is a linear function of <code>times</code>.
+- Draw the fitted line over the data using the model's predictions.
+- Print the model's pseudo R-squared (the share of variation explained).</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>LinearGAM</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.l.html" target="_blank" rel="noopener"><code>l</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.predict" target="_blank" rel="noopener"><code>predict</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>statistics_</code></a> <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.scatter.html" target="_blank" rel="noopener"><code>scatter</code></a></p>
 <div class="codeblock" data-id="01_03">
 <script type="text/plain" class="src">import pandas as pd
 import matplotlib.pyplot as plt
-from pygam import LinearGAM, l
+from pygam import LinearGAM, s, l
+from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
-X = mcycle[["times"]]   # predictors (column 0 is times)
-y = mcycle["accel"]     # response
+X = mcycle[["times"]]
+y = mcycle["accel"]
 
-# Scatter plot of acceleration against time
-plt.___(mcycle["times"], mcycle["accel"], facecolors="none", edgecolors="k")
+lm_mod = ___
 
-# Fit a linear model: accel is a linear function of times
-lm_mod = LinearGAM(___).fit(X, y)
-
-# Draw the fitted line
-plt.plot(mcycle["times"], lm_mod.predict(X), color="#ec625D", lw=2)
+plt.scatter(mcycle["times"], mcycle["accel"], facecolors="none", edgecolors="k")
+plt.plot(mcycle["times"], ___, lw=2)
 plt.xlabel("times (ms)"); plt.ylabel("accel (g)")
-print("Pseudo R-squared:", round(lm_mod.statistics_["pseudo_r2"]["explained_deviance"], 3))
+print("Pseudo R-squared:", ___)
 </script>
 <script type="text/plain" class="solution">import pandas as pd
 import matplotlib.pyplot as plt
-from pygam import LinearGAM, l
+from pygam import LinearGAM, s, l
+from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
-X = mcycle[["times"]]   # predictors (column 0 is times)
-y = mcycle["accel"]     # response
+X = mcycle[["times"]]
+y = mcycle["accel"]
 
-# Scatter plot of acceleration against time
-plt.scatter(mcycle["times"], mcycle["accel"], facecolors="none", edgecolors="k")
-
-# Fit a linear model: accel is a linear function of times
 lm_mod = LinearGAM(l(0)).fit(X, y)
 
-# Draw the fitted line
-plt.plot(mcycle["times"], lm_mod.predict(X), color="#ec625D", lw=2)
+plt.scatter(mcycle["times"], mcycle["accel"], facecolors="none", edgecolors="k")
+plt.plot(mcycle["times"], lm_mod.predict(X), lw=2)
 plt.xlabel("times (ms)"); plt.ylabel("accel (g)")
-print("Pseudo R-squared:", round(lm_mod.statistics_["pseudo_r2"]["explained_deviance"], 3))
+print("Pseudo R-squared:", lm_mod.statistics_["pseudo_r2"]["explained_deviance"])
 </script>
-<script type="text/plain" class="test">check("lm_mod" in globals(), "Did you fit `lm_mod`?")
-check(len(lm_mod.terms) == 2 and lm_mod.terms[0]._name == "linear_term", "`lm_mod` should contain one linear term: `l(0)`.")
-check("plt.scatter" in __code__, "Use `plt.scatter()` to plot the data.")
-__success__ = "Great! The straight line clearly misses the shape of the data. Let's see if a GAM does better."
+<script type="text/plain" class="test">check("lm_mod" in globals(), "Fit a model called `lm_mod`.")
+check(len(lm_mod.terms) == 2 and lm_mod.terms[0]._name == "linear_term", "`lm_mod` should contain a single linear term.")
+check("predict" in __code__, "Draw the line with the model's predictions.")
+check("explained_deviance" in __code__, "Print the pseudo R-squared stored in the model's statistics.")
+__success__ = "Great! The straight line clearly misses the shape of the data."
 </script>
 
 <div class="cell"><div class="input"><textarea spellcheck="false"></textarea></div>
@@ -174,15 +165,15 @@ __success__ = "Great! The straight line clearly misses the shape of the data. Le
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
 <div class="hint-content" hidden><ul>
-<li><code>plt.scatter(x, y)</code> plots <code>y</code> against <code>x</code>.</li>
-<li><code>X</code> holds the predictor columns, so column <code>0</code> of <code>X</code> is <code>times</code>. A linear term for it is <code>l(0)</code>.</li>
+<li><code>LinearGAM(terms).fit(X, y)</code> fits a model.</li>
+<li>The pseudo R-squared is stored under the <code>"pseudo_r2"</code> key of <code>statistics_</code>; print it to see its parts.</li>
 </ul></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Look at the plot. How well does the straight line describe the crash data?</p>
 <div class="choice" data-q="q1-3-1">
 <div class="option"><input type="radio" name="q1-3-1" id="q1-3-1-0" value="0"><label for="q1-3-1-0">Very well: the points sit close to the line</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look again: the acceleration dips sharply, then rebounds and settles, but the line just drifts slowly upwards.</div></div>
-<div class="option"><input type="radio" name="q1-3-1" id="q1-3-1-1" value="1" data-correct="1"><label for="q1-3-1-1">Poorly: the line misses the dip and rebound of the head acceleration</label><div class="answer correct" hidden><strong class="answer-label"></strong> Exactly. The relationship is strongly non-linear, so a straight line cannot capture it. The pseudo R-squared printed in the output is below 0.1: the line explains less than 10% of the variation.</div></div>
+<div class="option"><input type="radio" name="q1-3-1" id="q1-3-1-1" value="1" data-correct="1"><label for="q1-3-1-1">Poorly: the line misses the dip and rebound</label><div class="answer correct" hidden><strong class="answer-label"></strong> Exactly. The relationship is strongly non-linear: the line explains less than 10% of the variation.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
@@ -190,49 +181,44 @@ __success__ = "Great! The straight line clearly misses the shape of the data. Le
 <section class="exercise" id="4" data-key="c1-e4">
 <h2 class="ex-title"><span class="ex-id">4</span><span class="ex-title-text">Motorcycle crash data: non-linear approach</span></h2>
 <div class="ex-content">
-<p>Now you will fit a non-linear model to the same <code>mcycle</code> data using a <strong>smooth</strong> term. In pyGAM, the term <code>s(0)</code> asks for a smooth, non-linear function of column <code>0</code>.</p>
-<p><code>plot_gam()</code> comes from <code>gamtools</code>, a small helper module made for this course. It draws each smooth like R's <code>plot.gam()</code>; <code>residuals=True</code> adds the data points around the curve.</p>
+<p>Now fit a non-linear model to the same data. In pyGAM, <code>s(i)</code> is a <strong>smooth</strong> term: a flexible, non-linear function of column <code>i</code>.</p>
+<p><code>plot_gam()</code> comes from <code>gamtools</code>, a small module written for this course: it draws each smooth with its confidence band, and <code>residuals=True</code> adds the data.</p>
 <p><strong>Instructions</strong>
-- Fit a model to the <code>mcycle</code> data where <code>accel</code> has a smooth, nonlinear relation to <code>times</code>.
-- Print the pseudo R-squared of the model.
-- Visualize the model fit using the provided call to <code>plot_gam()</code>.</p>
+- Fit <code>gam_mod</code>, where <code>accel</code> is a smooth function of <code>times</code>.
+- Print its pseudo R-squared.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>LinearGAM</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>statistics_</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>plot_gam</code></a></p>
 <div class="codeblock" data-id="01_04">
 <script type="text/plain" class="src">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Fit the model with a smooth term for times
-gam_mod = LinearGAM(___).fit(X, y)
+gam_mod = ___
 
-# Print the pseudo R-squared
-print("Pseudo R-squared:", round(gam_mod.statistics_["pseudo_r2"]["___"], 3))
-
-# Plot the results
+print("Pseudo R-squared:", ___)
 plot_gam(gam_mod, X, y, residuals=True)
 </script>
 <script type="text/plain" class="solution">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Fit the model with a smooth term for times
 gam_mod = LinearGAM(s(0)).fit(X, y)
 
-# Print the pseudo R-squared
-print("Pseudo R-squared:", round(gam_mod.statistics_["pseudo_r2"]["explained_deviance"], 3))
-
-# Plot the results
+print("Pseudo R-squared:", gam_mod.statistics_["pseudo_r2"]["explained_deviance"])
 plot_gam(gam_mod, X, y, residuals=True)
 </script>
-<script type="text/plain" class="test">check("gam_mod" in globals(), "Did you fit `gam_mod`?")
-check(gam_mod.terms[0]._name == "spline_term", "`gam_mod` should use a smooth term: `s(0)`.")
+<script type="text/plain" class="test">check("gam_mod" in globals(), "Fit a model called `gam_mod`.")
+check(gam_mod.terms[0]._name == "spline_term", "`gam_mod` should use a smooth term of `times`.")
+check("explained_deviance" in __code__, "Print the pseudo R-squared.")
 __success__ = "Excellent! The smooth follows the dip and rebound of the crash data."
 </script>
 
@@ -242,17 +228,14 @@ __success__ = "Excellent! The smooth follows the dip and rebound of the crash da
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><ul>
-<li>Swap the linear term <code>l(0)</code> for a smooth term <code>s(0)</code>.</li>
-<li>Model statistics live in the dictionary <code>gam_mod.statistics_</code>; the pseudo R-squared is <code>gam_mod.statistics_["pseudo_r2"]["explained_deviance"]</code>.</li>
-</ul></div>
+<div class="hint-content" hidden><p>Swap the linear term of the previous exercise for a smooth one.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>The linear model explained about 9% of the variation in acceleration. How much does the GAM explain?</p>
 <div class="choice" data-q="q1-4-1">
 <div class="option"><input type="radio" name="q1-4-1" id="q1-4-1-0" value="0"><label for="q1-4-1-0">About 9%, the same as the linear model</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Check the printed pseudo R-squared: it is much larger.</div></div>
 <div class="option"><input type="radio" name="q1-4-1" id="q1-4-1-1" value="1"><label for="q1-4-1-1">About 50%</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Close, but check the printed value again.</div></div>
-<div class="option"><input type="radio" name="q1-4-1" id="q1-4-1-2" value="2" data-correct="1"><label for="q1-4-1-2">About 79%</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes! Swapping one straight line for a smooth curve takes us from about 9% to about 79% of the variation explained. This is the power of GAMs.</div></div>
+<div class="option"><input type="radio" name="q1-4-1" id="q1-4-1-2" value="2" data-correct="1"><label for="q1-4-1-2">About 79%</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes! Swapping one straight line for a smooth curve takes us from about 9% to about 79% of the variation explained.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
@@ -260,40 +243,32 @@ __success__ = "Excellent! The smooth follows the dip and rebound of the crash da
 <section class="exercise" id="5" data-key="c1-e5">
 <h2 class="ex-title"><span class="ex-id">5</span><span class="ex-title-text">Parts of a non-linear function</span></h2>
 <div class="ex-content">
-<p>GAMs are made up of <em>basis functions</em> that together compose the smooth terms in models. The <code>coef_</code> attribute holds the coefficients of these basis functions, followed by one coefficient for the intercept.</p>
+<p>GAMs are made up of <em>basis functions</em> that together compose the smooth terms. Each basis function has a coefficient; the model's coefficients are in <code>coef_</code>, and the terms (with their settings) in <code>terms</code>.</p>
 <p><strong>Instructions</strong>
-- Print the model coefficients of <code>gam_mod</code>, which is already fitted for you.
-- Print how many coefficients there are with <code>len()</code>.
-- Use <code>gam_mod.terms</code> to see which terms the model contains.</p>
+- <code>gam_mod</code> from the previous exercise is already fitted.
+- Store the total number of coefficients of the model in <code>n_coef</code>.
+- Store the number of basis functions of the smooth term in <code>n_basis</code>, reading it from the model rather than typing a number.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>LinearGAM</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a></p>
 <div class="codeblock" data-id="01_05">
-<script type="text/plain" class="src"># gam_mod is already fitted: LinearGAM(s(0)).fit(X, y)
-
-# Print the model coefficients
-print(gam_mod.___)
-
-# How many coefficients are there?
-print("Number of coefficients:", len(___))
-
-# Which terms does the model contain?
-gam_mod.terms
+<script type="text/plain" class="src"># gam_mod = LinearGAM(s(0)).fit(X, y) is already in your workspace
+n_coef = ___
+n_basis = ___
+print(n_coef, n_basis)
 </script>
-<script type="text/plain" class="solution"># gam_mod is already fitted: LinearGAM(s(0)).fit(X, y)
-
-# Print the model coefficients
-print(gam_mod.coef_)
-
-# How many coefficients are there?
-print("Number of coefficients:", len(gam_mod.coef_))
-
-# Which terms does the model contain?
-gam_mod.terms
+<script type="text/plain" class="solution"># gam_mod = LinearGAM(s(0)).fit(X, y) is already in your workspace
+n_coef = len(gam_mod.coef_)
+n_basis = gam_mod.terms[0].n_coefs
+print(n_coef, n_basis)
 </script>
-<script type="text/plain" class="test">check("coef_" in __code__, "Print `gam_mod.coef_`.")
-check("len(gam_mod.coef_)" in __code__.replace(" ", ""), "Use `len(gam_mod.coef_)` to count the coefficients.")
-__success__ = "Nice! 21 coefficients: 20 for the basis functions of s(0) and 1 for the intercept."
+<script type="text/plain" class="test">check(int(n_coef) == 21, "`n_coef` should be the total number of coefficients of `gam_mod`.")
+check(int(n_basis) == 20, "`n_basis` should be the number of basis functions of the smooth term (look at `gam_mod.terms`).")
+__success__ = "Nice! 21 coefficients: 20 for the basis functions and 1 for the intercept."
 </script>
 <script type="text/plain" class="setup">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
+from gamtools import plot_gam
+
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
@@ -306,17 +281,16 @@ gam_mod = LinearGAM(s(0)).fit(X, y)
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
 <div class="hint-content" hidden><ul>
-<li>Coefficients are in <code>gam_mod.coef_</code>.</li>
-<li>The smooth <code>s(0)</code> uses 20 basis functions by default (its <code>n_splines</code> setting), and the model adds an intercept at the end.</li>
+<li>Each term in <code>gam_mod.terms</code> knows how many coefficients it uses (<code>n_coefs</code>).</li>
+<li>The default number of basis functions is an argument of <code>s()</code>.</li>
 </ul></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
-<p>How many coefficients are there for the <em>basis functions</em> that compose the smooth curve in this model?</p>
+<p>Why does the model have one more coefficient than the smooth has basis functions?</p>
 <div class="choice" data-q="q1-5-1">
-<div class="option"><input type="radio" name="q1-5-1" id="q1-5-1-0" value="0"><label for="q1-5-1-0">1</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> There is one coefficient for the intercept and more for the basis functions that make up the smooth term.</div></div>
-<div class="option"><input type="radio" name="q1-5-1" id="q1-5-1-1" value="1"><label for="q1-5-1-1">2</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> That would be a straight line: an intercept and one slope.</div></div>
-<div class="option"><input type="radio" name="q1-5-1" id="q1-5-1-2" value="2" data-correct="1"><label for="q1-5-1-2">20</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct! The smooth is made up of 20 basis functions, each with its own coefficient. A GAM with just two variables can have many coefficients, which means it needs a bit more data than a linear model.</div></div>
-<div class="option"><input type="radio" name="q1-5-1" id="q1-5-1-3" value="3"><label for="q1-5-1-3">21</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Close. That's the number of coefficients in the model, but one of them is the intercept.</div></div>
+<div class="option"><input type="radio" name="q1-5-1" id="q1-5-1-0" value="0" data-correct="1"><label for="q1-5-1-0">The extra coefficient is the intercept</label><div class="answer correct" hidden><strong class="answer-label"></strong> Correct. 20 basis functions for the smooth plus 1 intercept. A GAM with a single predictor already has many coefficients, so it needs more data than a linear model.</div></div>
+<div class="option"><input type="radio" name="q1-5-1" id="q1-5-1-1" value="1"><label for="q1-5-1-1">The extra coefficient is the smoothing parameter</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> The smoothing parameter is not a coefficient: it controls how the coefficients are estimated.</div></div>
+<div class="option"><input type="radio" name="q1-5-1" id="q1-5-1-2" value="2"><label for="q1-5-1-2">pyGAM adds a linear term automatically</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Look at <code>gam_mod.terms</code>: there is only the smooth and the intercept.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
@@ -324,54 +298,47 @@ gam_mod = LinearGAM(s(0)).fit(X, y)
 <section class="exercise" id="6" data-key="c1-e6">
 <h2 class="ex-title"><span class="ex-id">6</span><span class="ex-title-text">Seeing the basis functions</span></h2>
 <div class="ex-content">
-<p>To make the idea concrete, you can draw the basis functions yourself. <code>gam_mod._modelmat(X)</code> returns the <em>model matrix</em>: one column per basis function, evaluated at every value of <code>times</code>. Multiplying each column by its coefficient and adding everything up gives the fitted curve.</p>
+<p>Let's draw the basis functions themselves. Internally, pyGAM builds a <strong>model matrix</strong>: one column per basis function, evaluated at each value of the predictor. <code>gam_mod._modelmat(X)</code> returns it as a sparse matrix. Each column times its coefficient is a weighted basis function, and their sum is the fitted curve.</p>
 <p><strong>Instructions</strong>
-- Compute the model matrix <code>B</code> for the grid of times <code>XX</code> (already prepared) and turn it into a regular array with <code>.toarray()</code>.
-- Multiply each basis function by its coefficient: <code>B * gam_mod.coef_</code>.
-- Run the code: the thin coloured curves are the weighted basis functions, and the thick black curve is their sum.</p>
+- Compute <code>B</code>, the model matrix on the grid <code>XX</code>, as a regular (dense) array.
+- Compute <code>weighted</code>, every basis function multiplied by its coefficient.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html" target="_blank" rel="noopener"><code>LinearGAM</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.generate_X_grid" target="_blank" rel="noopener"><code>generate_X_grid</code></a></p>
 <div class="codeblock" data-id="01_06">
-<script type="text/plain" class="src">import numpy as np
-import matplotlib.pyplot as plt
+<script type="text/plain" class="src"># gam_mod = LinearGAM(s(0)).fit(X, y) is already in your workspace
+import numpy as np
 
-# A fine grid of times to draw smooth curves
 XX = gam_mod.generate_X_grid(term=0)
+B = ___
+weighted = ___
 
-# Model matrix: one column per basis function (+ the intercept)
-B = gam_mod.___(XX).toarray()
-
-# Weight each basis function by its coefficient
-weighted = B * ___
-
-for j in range(weighted.shape[1] - 1):          # skip the intercept column
+for j in range(weighted.shape[1] - 1):
     plt.plot(XX[:, 0], weighted[:, j], lw=1)
-plt.plot(XX[:, 0], weighted.sum(axis=1), color="k", lw=3, label="sum = fitted smooth")
+plt.plot(XX[:, 0], weighted.sum(axis=1), color="k", lw=3, label="sum")
 plt.scatter(mcycle["times"], mcycle["accel"], s=8, color="grey")
 plt.legend(); plt.xlabel("times"); plt.ylabel("accel")
 </script>
-<script type="text/plain" class="solution">import numpy as np
-import matplotlib.pyplot as plt
+<script type="text/plain" class="solution"># gam_mod = LinearGAM(s(0)).fit(X, y) is already in your workspace
+import numpy as np
 
-# A fine grid of times to draw smooth curves
 XX = gam_mod.generate_X_grid(term=0)
-
-# Model matrix: one column per basis function (+ the intercept)
 B = gam_mod._modelmat(XX).toarray()
-
-# Weight each basis function by its coefficient
 weighted = B * gam_mod.coef_
 
-for j in range(weighted.shape[1] - 1):          # skip the intercept column
+for j in range(weighted.shape[1] - 1):
     plt.plot(XX[:, 0], weighted[:, j], lw=1)
-plt.plot(XX[:, 0], weighted.sum(axis=1), color="k", lw=3, label="sum = fitted smooth")
+plt.plot(XX[:, 0], weighted.sum(axis=1), color="k", lw=3, label="sum")
 plt.scatter(mcycle["times"], mcycle["accel"], s=8, color="grey")
 plt.legend(); plt.xlabel("times"); plt.ylabel("accel")
 </script>
-<script type="text/plain" class="test">check("weighted" in globals() and weighted.shape == (100, 21), "`weighted` should be `B * gam_mod.coef_`, a 100 x 21 matrix.")
-check(np.allclose(weighted.sum(axis=1), gam_mod.predict(XX)), "The weighted basis functions should add up to the model prediction. Did you multiply by `gam_mod.coef_`?")
+<script type="text/plain" class="test">check("B" in globals() and getattr(B, "shape", None) == (100, 21), "`B` should be the dense model matrix on the grid: 100 rows, 21 columns.")
+check("weighted" in globals() and np.allclose(weighted.sum(axis=1), gam_mod.predict(XX)), "The weighted basis functions should add up to the model's prediction.")
 __success__ = "Exactly: the thick black curve, the sum of the weighted basis functions, is the GAM's prediction."
 </script>
 <script type="text/plain" class="setup">import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
+from gamtools import plot_gam
+
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
@@ -384,28 +351,28 @@ gam_mod = LinearGAM(s(0)).fit(X, y)
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
 <div class="hint-content" hidden><ul>
-<li><code>gam_mod._modelmat(XX).toarray()</code> gives a matrix with 21 columns (20 basis functions plus the intercept).</li>
-<li>Multiplying a matrix by a 1D array of the same length as its columns scales each column: <code>B * gam_mod.coef_</code>.</li>
+<li>Sparse matrices from scipy have a <code>.toarray()</code> method.</li>
+<li>Multiplying a 2D array by a 1D array with as many entries as it has columns scales each column.</li>
 </ul></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
-<p>What happens if you add up all the weighted basis functions (and the intercept)?</p>
+<p>What do you get when you add up all the weighted basis functions (and the intercept)?</p>
 <div class="choice" data-q="q1-6-1">
-<div class="option"><input type="radio" name="q1-6-1" id="q1-6-1-0" value="0" data-correct="1"><label for="q1-6-1-0">You get the fitted smooth curve</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes. A smooth is literally a weighted sum of simple basis functions, and fitting the model means finding the weights.</div></div>
-<div class="option"><input type="radio" name="q1-6-1" id="q1-6-1-1" value="1"><label for="q1-6-1-1">You get a straight line</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Only if all the weights made the bumps cancel out. Here the sum follows the crash data closely.</div></div>
-<div class="option"><input type="radio" name="q1-6-1" id="q1-6-1-2" value="2"><label for="q1-6-1-2">You get the residuals</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Residuals are the differences between data and fit. The sum of weighted basis functions is the fit itself.</div></div>
+<div class="option"><input type="radio" name="q1-6-1" id="q1-6-1-0" value="0" data-correct="1"><label for="q1-6-1-0">The fitted smooth curve</label><div class="answer correct" hidden><strong class="answer-label"></strong> Yes. A smooth is literally a weighted sum of simple basis functions, and fitting the model means finding the weights.</div></div>
+<div class="option"><input type="radio" name="q1-6-1" id="q1-6-1-1" value="1"><label for="q1-6-1-1">A straight line</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Only if all the bumps cancelled out. Here the sum follows the crash data closely.</div></div>
+<div class="option"><input type="radio" name="q1-6-1" id="q1-6-1-2" value="2"><label for="q1-6-1-2">The residuals</label><div class="answer" hidden><strong class="answer-label">Not quite.</strong> Residuals are the differences between data and fit. The sum of weighted basis functions is the fit itself.</div></div>
 <button class="btn btn-theme check-choice">Submit</button></div>
 <div class="ex-footer"><button class="btn btn-theme complete"><span class="complete-label">Mark as completed</span></button></div>
 </div>
 </section>
 </div>
-<nav class="pagination"><span></span><a class="btn btn-theme" href="chapter2.html">Next chapter &#8594;</a></nav>
+<nav class="pagination"><a class="btn btn-theme" href="./">&#8592; All chapters</a><a class="btn btn-theme" href="chapter2.html">Next chapter &#8594;</a></nav>
 </main>
 <footer class="footer">
 <div class="footer-content">
-<section class="footer-section"><h2 class="footer-title">About this course</h2><p>This is a free, open source course on fitting, visualizing, understanding, and predicting from Generalized Additive Models in Python. It is a Python adaptation of <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by <a href='https://www.noamross.net/'>Noam Ross</a>, licensed under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. The structure, explanations, datasets and several figures come from his course, which itself grew out of teaching with David Miller, Gavin L. Simpson and Eric J. Pedersen, on a web framework designed by Ines Montani. The text and code were changed to use Python and pyGAM, and the material was reorganised into eight chapters.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request if you find something that could be fixed or improved.</p></section>
-<section class="footer-section"><h2 class="footer-title">About</h2><p>This Python version is maintained by <a href='https://github.com/OmarElMakkaoui'>Omar El Makkaoui</a>. Python runs in your browser through Pyodide, and models are fitted with pyGAM. A few helpers that mirror mgcv functions pyGAM lacks (plot_gam, gam_check, concurvity, vis_gam) live in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p><p><a rel='license' href='https://creativecommons.org/licenses/by/4.0/'><img alt='Creative Commons License CC BY 4.0' src='https://i.creativecommons.org/l/by/4.0/88x31.png' width='88' height='31'/></a></p></section>
-<ul class="footer-links"><li class="footer-link"><a href="https://noamross.github.io/gams-in-r-course/">Original R course by Noam Ross</a></li> <li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source Code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>I made this course to illustrate my guide on GAMs. I chose Python because it is the language most people are familiar with.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request.</p></section>
+<section class="footer-section"><h2 class="footer-title">Credits</h2><p>Adapted from <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by Noam Ross, under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. Python runs in your browser with <a href='https://pyodide.org'>Pyodide</a>; models are fitted with <a href='https://github.com/dswah/pyGAM'>pyGAM</a>, plus a few helpers in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
 </div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>

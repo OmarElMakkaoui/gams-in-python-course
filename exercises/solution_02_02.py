@@ -1,17 +1,15 @@
 import pandas as pd
-from pygam import LinearGAM, s
+import matplotlib.pyplot as plt
+from pygam import LinearGAM, s, l
 from gamtools import plot_gam
 
 mcycle = pd.read_csv("data/mcycle.csv")
 X = mcycle[["times"]]
 y = mcycle["accel"]
 
-# Fit a GAM with 5 basis functions
 gam_mod_k5 = LinearGAM(s(0, n_splines=5)).fit(X, y)
-
-# Fit with 30 basis functions
 gam_mod_k30 = LinearGAM(s(0, n_splines=30)).fit(X, y)
 
-# Visualize the GAMs
-plot_gam(gam_mod_k5, X, y, residuals=True)
-plot_gam(gam_mod_k30, X, y, residuals=True)
+for m in (gam_mod_k5, gam_mod_k30):
+    print("EDoF:", round(m.statistics_["edof"], 1))
+    plot_gam(m, X, y, residuals=True)

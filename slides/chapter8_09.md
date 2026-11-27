@@ -39,15 +39,14 @@ Notes: pyGAM has more model classes: PoissonGAM for counts, GammaGAM for positiv
 - Prediction intervals: `gam.prediction_intervals(X)`
 - In R: mgcv, with REML, `ti()`, random effects and much more
 
-Notes: pyGAM can also force a smooth to be monotonic or concave, fit cyclic smooths for seasons or angles, and compute prediction intervals for new observations. For the most complete GAM toolkit, R's mgcv package remains the reference, and Noam Ross's original course, GAMs in R, is a great next step.
+Notes: pyGAM can also force a smooth to be monotonic or concave, fit cyclic smooths for seasons or angles, and compute prediction intervals for new observations. For the most complete GAM toolkit, R's mgcv package remains the reference.
 
 ---
 
 # Resources
 
-- [GAMs in R](https://noamross.github.io/gams-in-r-course/), the course this one is based on (Noam Ross)
 - [pyGAM documentation](https://pygam.readthedocs.io/)
 - Simon Wood, *Generalized Additive Models: An Introduction with R*
-- [Hierarchical GAMs in ecology](https://doi.org/10.7717/peerj.6876), Pedersen, Miller, Simpson & Ross (2019)
+- Hastie & Tibshirani, *Generalized Additive Models* (1990)
 
-Notes: Here are some resources to continue learning. Thanks for taking this course!
+Notes: Here are some resources to continue learning. In the last chapter, we will use the additive structure of GAMs for one very practical task: removing unwanted effects from data.

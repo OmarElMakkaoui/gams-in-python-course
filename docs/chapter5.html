@@ -8,15 +8,17 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono:500|IBM+Plex+Sans:700|Lato:400,400i,700,700i&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("gams-in-python:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="assets/course.css">
 </head>
 <body>
-<a class="logo-small" href="./" title="Back to the course overview"><svg viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+<a class="logo-small" href="./" title="Back to the course overview"><svg class="logo-wiggle" viewBox="0 0 60 40" width="60" height="40" aria-hidden="true"><path d="M3 30 C 12 30, 14 8, 24 8 S 36 32, 44 26 S 54 10, 57 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div class="topbar"><button class="theme-toggle" type="button">Dark</button></div>
 <main class="content">
-<header class="header"><h1 class="title">5 - Model Checking and Concurvity</h1><div class="chapter-desc-top"><p>A GAM is only as good as its assumptions. Here you will run model diagnostics, find and fix smooths with too few basis functions, and detect concurvity, the non-linear cousin of collinearity, between variables.</p></div></header>
+<header class="header"><a class="back-link" href="./">&#8592; All chapters</a><h1 class="title">5 - Model Checking and Concurvity</h1><div class="chapter-desc-top"><p>A GAM is only as good as its assumptions. Here you will run model diagnostics, find and fix smooths with too few basis functions, and detect concurvity, the non-linear cousin of collinearity, between variables.</p></div></header>
 <div class="chapter" data-chapter="5">
 <section class="exercise wide" id="1" data-key="c5-e1">
 <h2 class="ex-title"><span class="ex-id">1</span><span class="ex-title-text">Model checking with gam_check()</span><span class="slides-icon" title="Slides">&#9635;</span></h2>
@@ -57,10 +59,10 @@ gam_check(mod2, X, y)
 <h2 class="ex-title"><span class="ex-id">2</span><span class="ex-title-text">Reading model diagnostics</span></h2>
 <div class="ex-content">
 <p><code>gam_check()</code> (from the course's <code>gamtools</code> module, modelled on R's <code>gam.check()</code>) prints a table that helps you test whether each smooth has enough basis functions, and draws four residual plots.</p>
-<p>Here you'll run it on a model fitted to simulated data, <code>gam_sim()</code>, where <code>y</code> is the sum of a sine wave of <code>x0</code>, an exponential curve of <code>x1</code>, a wiggly double hump of <code>x2</code>, and no effect of <code>x3</code>. Each smooth was given only 4 basis functions.</p>
-<p><strong>Instructions</strong>
-- Run <code>gam_check()</code> on the model <code>mod</code>.
-- Examine the table and the plots, then answer the question.</p>
+<p>Here you'll run it on a model fitted to simulated data, <code>gam_sim()</code>, where <code>y</code> is the sum of a sine wave of <code>x0</code>, an exponential curve of <code>x1</code>, a wiggly double hump of <code>x2</code>, and no effect of <code>x3</code>. <strong>Instructions</strong>
+- Fit <code>mod</code>, a smooth of each of the four predictors with only <strong>4 basis functions each</strong>, with automatic smoothing.
+- Run the diagnostics on <code>mod</code>, then answer the question.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.gridsearch" target="_blank" rel="noopener"><code>gridsearch</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>gam_check</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>gam_sim</code></a></p>
 <div class="codeblock" data-id="05_02">
 <script type="text/plain" class="src">from pygam import LinearGAM, s
 from gamtools import gam_sim, gam_check
@@ -69,12 +71,8 @@ dat = gam_sim(n=600, scale=0.6, seed=0)
 X = dat[["x0", "x1", "x2", "x3"]]
 y = dat["y"]
 
-# Fit the model with 4 basis functions per smooth
-mod = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4) +
-                s(2, n_splines=4) + s(3, n_splines=4)).gridsearch(X, y, progress=False)
-
-# Run the check function
-___(mod, X, y)
+mod = ___
+___
 </script>
 <script type="text/plain" class="solution">from pygam import LinearGAM, s
 from gamtools import gam_sim, gam_check
@@ -83,14 +81,12 @@ dat = gam_sim(n=600, scale=0.6, seed=0)
 X = dat[["x0", "x1", "x2", "x3"]]
 y = dat["y"]
 
-# Fit the model with 4 basis functions per smooth
 mod = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4) +
                 s(2, n_splines=4) + s(3, n_splines=4)).gridsearch(X, y, progress=False)
-
-# Run the check function
 gam_check(mod, X, y)
 </script>
-<script type="text/plain" class="test">check("gam_check(mod" in __code__.replace(" ", ""), "Run `gam_check(mod, X, y)`.")
+<script type="text/plain" class="test">check([t.n_coefs for t in mod.terms if not t.isintercept] == [4, 4, 4, 4], "`mod` should have a smooth of each column with 4 basis functions.")
+check("gam_check(mod" in __code__.replace(" ", ""), "Run the diagnostics on `mod`.")
 __success__ = "Good! Now read the k-index and p-value columns."
 </script>
 
@@ -100,7 +96,7 @@ __success__ = "Good! Now read the k-index and p-value columns."
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><p>Call the function with the model, the predictors and the response: <code>gam_check(mod, X, y)</code>.</p></div>
+<div class="hint-content" hidden><p><code>gam_check()</code> needs the model, the predictors and the response.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Which smooth clearly needs more basis functions?</p>
@@ -118,8 +114,9 @@ __success__ = "Good! Now read the k-index and p-value columns."
 <div class="ex-content">
 <p>You can often fix a smooth with too few basis functions by simply giving it more. Let's do that for <code>x2</code>.</p>
 <p><strong>Instructions</strong>
-- Refit the model, giving the smooth of <code>x2</code> (column 2) 12 basis functions, and keep 4 for the others.
-- Run <code>gam_check()</code> on the new model.</p>
+- Fit <code>mod2</code>: like <code>mod</code>, but give the smooth of <code>x2</code> 12 basis functions.
+- Check the new model.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>gam_check</code></a></p>
 <div class="codeblock" data-id="05_03">
 <script type="text/plain" class="src">from pygam import LinearGAM, s
 from gamtools import gam_sim, gam_check
@@ -128,12 +125,8 @@ dat = gam_sim(n=600, scale=0.6, seed=0)
 X = dat[["x0", "x1", "x2", "x3"]]
 y = dat["y"]
 
-# Refit, giving the smooth of x2 12 basis functions
-mod2 = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4) +
-                 s(2, n_splines=___) + s(3, n_splines=4)).gridsearch(X, y, progress=False)
-
-# Check the new model
-gam_check(___, X, y)
+mod2 = ___
+___
 </script>
 <script type="text/plain" class="solution">from pygam import LinearGAM, s
 from gamtools import gam_sim, gam_check
@@ -142,15 +135,12 @@ dat = gam_sim(n=600, scale=0.6, seed=0)
 X = dat[["x0", "x1", "x2", "x3"]]
 y = dat["y"]
 
-# Refit, giving the smooth of x2 12 basis functions
 mod2 = LinearGAM(s(0, n_splines=4) + s(1, n_splines=4) +
                  s(2, n_splines=12) + s(3, n_splines=4)).gridsearch(X, y, progress=False)
-
-# Check the new model
 gam_check(mod2, X, y)
 </script>
-<script type="text/plain" class="test">check([t.n_coefs for t in mod2.terms if not t.isintercept] == [4, 4, 12, 4], "`mod2` should have 12 basis functions for x2 (column 2) and 4 for the others.")
-check("gam_check(mod2" in __code__.replace(" ", ""), "Run `gam_check(mod2, X, y)`.")
+<script type="text/plain" class="test">check([t.n_coefs for t in mod2.terms if not t.isintercept] == [4, 4, 12, 4], "Give x2 12 basis functions and keep 4 for the others.")
+check("gam_check(mod2" in __code__.replace(" ", ""), "Check the new model.")
 __success__ = "Fixed! The smooth of x2 now captures the double hump."
 </script>
 
@@ -160,7 +150,7 @@ __success__ = "Fixed! The smooth of x2 now captures the double hump."
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><p>Only change the third term: <code>s(2, n_splines=12)</code>.</p></div>
+<div class="hint-content" hidden><p>Only the smooth of x2 changes.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>What changed after the refit?</p>
@@ -211,8 +201,9 @@ s(weight)      0.836     0.793      0.471      1.000
 <p>Let's look at concurvity in a model of highway fuel efficiency with smooths of the size of the car: <code>length</code>, <code>width</code>, <code>height</code> and <code>weight</code>.</p>
 <p><code>concurvity()</code> from <code>gamtools</code> is a simplified version of R's <code>concurvity()</code>: for each smooth, it measures (from 0 to 1) how well the other smooths' basis functions can reproduce it.</p>
 <p><strong>Instructions</strong>
-- Fit the model.
-- Inspect the overall concurvity of each term with <code>concurvity(mod, X, full=True)</code>.</p>
+- Fit <code>mod</code> with a smooth of each column of <code>X</code>, with automatic smoothing.
+- Inspect the overall concurvity of each term.</p>
+<p class="refs">Reference: <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.terms.s.html" target="_blank" rel="noopener"><code>s</code></a> <a href="https://pygam.readthedocs.io/en/latest/reference/_autosummary/pygam.pygam.LinearGAM.html#pygam.pygam.LinearGAM.gridsearch" target="_blank" rel="noopener"><code>gridsearch</code></a> <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>concurvity</code></a></p>
 <div class="codeblock" data-id="05_05">
 <script type="text/plain" class="src">import pandas as pd
 from pygam import LinearGAM, s
@@ -222,11 +213,8 @@ mpg = pd.read_csv("data/mpg.csv")
 X = mpg[["length", "width", "height", "weight"]]
 y = mpg["hw_mpg"]
 
-# Fit the model
-mod = LinearGAM(s(0) + s(1) + s(2) + s(3)).gridsearch(X, y, progress=False)
-
-# Check overall concurvity
-concurvity(mod, X, full=___)
+mod = ___
+___
 </script>
 <script type="text/plain" class="solution">import pandas as pd
 from pygam import LinearGAM, s
@@ -236,13 +224,11 @@ mpg = pd.read_csv("data/mpg.csv")
 X = mpg[["length", "width", "height", "weight"]]
 y = mpg["hw_mpg"]
 
-# Fit the model
 mod = LinearGAM(s(0) + s(1) + s(2) + s(3)).gridsearch(X, y, progress=False)
-
-# Check overall concurvity
 concurvity(mod, X, full=True)
 </script>
-<script type="text/plain" class="test">check("full=True" in __code__.replace(" ", ""), "Use `full=True`.")
+<script type="text/plain" class="test">check(sorted(t.feature for t in mod.terms if not t.isintercept) == [0, 1, 2, 3], "Fit one smooth per column.")
+check("full=True" in __code__.replace(" ", ""), "Ask for the overall concurvity of each term.")
 __success__ = "Good! Weight is the most redundant with the other size variables."
 </script>
 
@@ -252,7 +238,7 @@ __success__ = "Good! Weight is the most redundant with the other size variables.
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><p><code>full=True</code> gives one value per term, comparing it to all other terms together.</p></div>
+<div class="hint-content" hidden><p>See the <code>full</code> argument of <code>concurvity()</code>.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Which smooth has the highest overall concurvity?</p>
@@ -270,6 +256,7 @@ __success__ = "Good! Weight is the most redundant with the other size variables.
 <p>Now look at concurvity between <strong>pairs</strong> of terms with <code>full=False</code>. Entry [a, b] of the matrix tells how much term a can be explained by term b.</p>
 <p><strong>Instructions</strong>
 - Inspect the pairwise concurvity of the model.</p>
+<p class="refs">Reference: <a href="https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py" target="_blank" rel="noopener"><code>concurvity</code></a></p>
 <div class="codeblock" data-id="05_06">
 <script type="text/plain" class="src">import pandas as pd
 from pygam import LinearGAM, s
@@ -280,9 +267,7 @@ X = mpg[["length", "width", "height", "weight"]]
 y = mpg["hw_mpg"]
 
 mod = LinearGAM(s(0) + s(1) + s(2) + s(3)).gridsearch(X, y, progress=False)
-
-# Check pairwise concurvity
-concurvity(mod, X, full=___)
+___
 </script>
 <script type="text/plain" class="solution">import pandas as pd
 from pygam import LinearGAM, s
@@ -293,11 +278,9 @@ X = mpg[["length", "width", "height", "weight"]]
 y = mpg["hw_mpg"]
 
 mod = LinearGAM(s(0) + s(1) + s(2) + s(3)).gridsearch(X, y, progress=False)
-
-# Check pairwise concurvity
 concurvity(mod, X, full=False)
 </script>
-<script type="text/plain" class="test">check("full=False" in __code__.replace(" ", ""), "Use `full=False`.")
+<script type="text/plain" class="test">check("full=False" in __code__.replace(" ", ""), "Ask for the pairwise concurvity matrix.")
 __success__ = "Well done! The matrix shows which variables are tangled together."
 </script>
 
@@ -307,7 +290,7 @@ __success__ = "Well done! The matrix shows which variables are tangled together.
 <span class="kbd-hint">Shift + Enter runs the code</span></div></div>
 <div class="output" hidden><div class="output-inner"></div></div>
 <div class="hint">
-<div class="hint-content" hidden><p><code>concurvity(mod, X, full=False)</code> returns a matrix with one row and one column per term.</p></div>
+<div class="hint-content" hidden><p>The same function returns a matrix with one row and one column per term.</p></div>
 <div class="hint-actions"><button class="hint-label toggle-hint">Show hints</button><button class="hint-label show-solution">Show solution</button><button class="hint-label reset">Reset</button></div></div>
 </div>
 <p>Which variable is best explained by <code>length</code> alone?</p>
@@ -320,13 +303,13 @@ __success__ = "Well done! The matrix shows which variables are tangled together.
 </div>
 </section>
 </div>
-<nav class="pagination"><a class="btn btn-theme" href="chapter4.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="chapter6.html">Next chapter &#8594;</a></nav>
+<nav class="pagination"><a class="btn btn-theme" href="chapter4.html">&#8592; Previous chapter</a><a class="btn btn-theme" href="chapter8.html">Next chapter &#8594;</a></nav>
 </main>
 <footer class="footer">
 <div class="footer-content">
-<section class="footer-section"><h2 class="footer-title">About this course</h2><p>This is a free, open source course on fitting, visualizing, understanding, and predicting from Generalized Additive Models in Python. It is a Python adaptation of <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by <a href='https://www.noamross.net/'>Noam Ross</a>, licensed under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. The structure, explanations, datasets and several figures come from his course, which itself grew out of teaching with David Miller, Gavin L. Simpson and Eric J. Pedersen, on a web framework designed by Ines Montani. The text and code were changed to use Python and pyGAM, and the material was reorganised into eight chapters.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request if you find something that could be fixed or improved.</p></section>
-<section class="footer-section"><h2 class="footer-title">About</h2><p>This Python version is maintained by <a href='https://github.com/OmarElMakkaoui'>Omar El Makkaoui</a>. Python runs in your browser through Pyodide, and models are fitted with pyGAM. A few helpers that mirror mgcv functions pyGAM lacks (plot_gam, gam_check, concurvity, vis_gam) live in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p><p><a rel='license' href='https://creativecommons.org/licenses/by/4.0/'><img alt='Creative Commons License CC BY 4.0' src='https://i.creativecommons.org/l/by/4.0/88x31.png' width='88' height='31'/></a></p></section>
-<ul class="footer-links"><li class="footer-link"><a href="https://noamross.github.io/gams-in-r-course/">Original R course by Noam Ross</a></li> <li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source Code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
+<section class="footer-section"><h2 class="footer-title">About this course</h2><p>I made this course to illustrate my guide on GAMs. I chose Python because it is the language most people are familiar with.</p><p>Contributions and comments are welcome! Please <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/issues'>file an issue</a> or submit a pull request.</p></section>
+<section class="footer-section"><h2 class="footer-title">Credits</h2><p>Adapted from <a href='https://noamross.github.io/gams-in-r-course/'>GAMs in R</a> by Noam Ross, under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. Python runs in your browser with <a href='https://pyodide.org'>Pyodide</a>; models are fitted with <a href='https://github.com/dswah/pyGAM'>pyGAM</a>, plus a few helpers in <a href='https://github.com/OmarElMakkaoui/gams-in-python-course/blob/main/static/assets/gamtools.py'>gamtools.py</a>.</p></section>
+<ul class="footer-links"><li class="footer-link"><a href="https://github.com/OmarElMakkaoui/gams-in-python-course">Source code on GitHub</a></li> <li class="footer-link"><a href="https://pyodide.org">Built with Pyodide and pyGAM</a></li></ul>
 </div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>

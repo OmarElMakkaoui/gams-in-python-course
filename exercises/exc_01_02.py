@@ -1,9 +1,8 @@
-# Load pandas with its usual alias
-import ___ as pd
+import pandas as pd
 
-# Read the data
-mcycle = pd.___("data/mcycle.csv")
-
-# Look at the first rows and the shape (rows, columns)
+mcycle = pd.read_csv("data/mcycle.csv")
 print(mcycle.head())
-mcycle.shape
+print(mcycle.shape)
+
+t_min = ___
+t_min

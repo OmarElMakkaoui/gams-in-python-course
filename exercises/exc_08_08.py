@@ -1,18 +1,15 @@
-import numpy as np
 import matplotlib.pyplot as plt
+# log_mod2, X and cols are already in your workspace
 
 new_credit_data = pd.read_csv("data/new_credit_data.csv")
 X_new = new_credit_data[cols]
 customer = X_new.iloc[[1]]
 
-# Contribution of each term for this customer, compared with the average customer
-contrib = []
-for i in range(7):
-    this = log_mod2.partial_dependence(term=i, X=___)[0]
-    average = log_mod2.partial_dependence(term=i, X=X).mean()
-    contrib.append(this - average)
+# One value per term: how far this customer's contribution is
+# from the average contribution over the training data
+contrib = ___
 
-plt.barh(cols, contrib, color=["#ec625D" if c > 0 else "#4876d6" for c in contrib])
+plt.barh(cols, contrib, color=["#d9822b" if c > 0 else "#1d7a72" for c in contrib])
 plt.axvline(0, color="k", lw=1)
 plt.xlabel("change in log-odds of purchase vs. average customer")
 pd.Series(contrib, index=cols).round(2)

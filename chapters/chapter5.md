@@ -19,15 +19,13 @@ id: 5
 
 `gam_check()` (from the course's `gamtools` module, modelled on R's `gam.check()`) prints a table that helps you test whether each smooth has enough basis functions, and draws four residual plots.
 
-Here you'll run it on a model fitted to simulated data, `gam_sim()`, where `y` is the sum of a sine wave of `x0`, an exponential curve of `x1`, a wiggly double hump of `x2`, and no effect of `x3`. Each smooth was given only 4 basis functions.
+Here you'll run it on a model fitted to simulated data, `gam_sim()`, where `y` is the sum of a sine wave of `x0`, an exponential curve of `x1`, a wiggly double hump of `x2`, and no effect of `x3`. **Instructions**
+- Fit `mod`, a smooth of each of the four predictors with only **4 basis functions each**, with automatic smoothing.
+- Run the diagnostics on `mod`, then answer the question.
 
-**Instructions**
-- Run `gam_check()` on the model `mod`.
-- Examine the table and the plots, then answer the question.
+<codeblock id="05_02" refs="s gridsearch gam_check gam_sim">
 
-<codeblock id="05_02">
-
-Call the function with the model, the predictors and the response: `gam_check(mod, X, y)`.
+`gam_check()` needs the model, the predictors and the response.
 
 </codeblock>
 
@@ -63,12 +61,12 @@ Its p-value is borderline, but x3 has no real effect at all. The clear problem i
 You can often fix a smooth with too few basis functions by simply giving it more. Let's do that for `x2`.
 
 **Instructions**
-- Refit the model, giving the smooth of `x2` (column 2) 12 basis functions, and keep 4 for the others.
-- Run `gam_check()` on the new model.
+- Fit `mod2`: like `mod`, but give the smooth of `x2` 12 basis functions.
+- Check the new model.
 
-<codeblock id="05_03">
+<codeblock id="05_03" refs="s gam_check">
 
-Only change the third term: `s(2, n_splines=12)`.
+Only the smooth of x2 changes.
 
 </codeblock>
 
@@ -108,12 +106,12 @@ Let's look at concurvity in a model of highway fuel efficiency with smooths of t
 `concurvity()` from `gamtools` is a simplified version of R's `concurvity()`: for each smooth, it measures (from 0 to 1) how well the other smooths' basis functions can reproduce it.
 
 **Instructions**
-- Fit the model.
-- Inspect the overall concurvity of each term with `concurvity(mod, X, full=True)`.
+- Fit `mod` with a smooth of each column of `X`, with automatic smoothing.
+- Inspect the overall concurvity of each term.
 
-<codeblock id="05_05">
+<codeblock id="05_05" refs="s gridsearch concurvity">
 
-`full=True` gives one value per term, comparing it to all other terms together.
+See the `full` argument of `concurvity()`.
 
 </codeblock>
 
@@ -146,9 +144,9 @@ Now look at concurvity between **pairs** of terms with `full=False`. Entry [a, b
 **Instructions**
 - Inspect the pairwise concurvity of the model.
 
-<codeblock id="05_06">
+<codeblock id="05_06" refs="concurvity">
 
-`concurvity(mod, X, full=False)` returns a matrix with one row and one column per term.
+The same function returns a matrix with one row and one column per term.
 
 </codeblock>
 

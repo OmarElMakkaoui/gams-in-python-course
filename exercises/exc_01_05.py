@@ -1,10 +1,4 @@
-# gam_mod is already fitted: LinearGAM(s(0)).fit(X, y)
-
-# Print the model coefficients
-print(gam_mod.___)
-
-# How many coefficients are there?
-print("Number of coefficients:", len(___))
-
-# Which terms does the model contain?
-gam_mod.terms
+# gam_mod = LinearGAM(s(0)).fit(X, y) is already in your workspace
+n_coef = ___
+n_basis = ___
+print(n_coef, n_basis)

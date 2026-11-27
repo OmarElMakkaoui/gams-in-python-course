@@ -22,13 +22,12 @@ GAMs can accept multiple variables of different types. In the following exercise
 In pyGAM, terms refer to **column positions** in `X`. If `X = mpg[["weight", "length", "price"]]`, then `s(0)` is weight, `s(1)` is length and `s(2)` is price.
 
 **Instructions**
-- Use `.head()` and `.info()` to examine the `mpg` data set.
-- Fit a GAM to these data to predict `city_mpg` as the sum of smooth functions of `weight`, `length`, and `price`.
-- Use the `plot_gam()` call provided to visualize the model.
+- Build `X` with the columns `weight`, `length` and `price`.
+- Fit `mod_city`, predicting `city_mpg` as the sum of a smooth of each of them.
 
-<codeblock id="03_02">
+<codeblock id="03_02" refs="LinearGAM s gridsearch plot_gam">
 
-Terms are added together with `+`: `s(0) + s(1) + s(2)` is the sum of three smooth functions, of columns 0, 1 and 2 of `X`.
+Terms are combined with `+`.
 
 </codeblock>
 
@@ -56,17 +55,15 @@ Price has an effect, but it is smaller and closer to linear than the weight effe
 
 <exercise id="3" title="Adding categorical variables to the auto performance model">
 
-Now you'll include categorical variables in your model. In pyGAM, a categorical (factor) term is written `f()`. Its column must contain **integer codes** (0, 1, 2, ...), so we convert text categories with `.astype("category").cat.codes`.
+Now you'll include categorical variables in your model. In pyGAM, a categorical (factor) term is written `f()`. Its column must contain **integer codes** (0, 1, 2, ...), so text categories must be converted first.
 
 **Instructions**
-- Convert `fuel`, `drive`, and `style` to integer codes (the first is done for you).
-- Fit a GAM modeling `city_mpg` as a sum of smooth functions of `weight`, `length`, and `price`, plus factor terms for `fuel`, `drive`, and `style`.
-- Visualize the model.
+- Create integer codes for `fuel`, `drive` and `style`.
+- Fit `mod_city2`: smooths of `weight`, `length` and `price`, plus a factor term for each code.
 
-<codeblock id="03_03">
+<codeblock id="03_03" refs="astype f s gridsearch plot_gam">
 
-- Columns 3, 4 and 5 of `X` are the three codes, so the factor terms are `f(3) + f(4) + f(5)`.
-- Mix smooth and factor terms with `+`: `s(0) + s(1) + s(2) + f(3) + f(4) + f(5)`.
+pandas' categorical type gives each category an integer code.
 
 </codeblock>
 
@@ -97,14 +94,13 @@ The two levels are far apart and their error bars don't overlap.
 Now you'll extend your model so a smooth can take a different shape for each level of a categorical variable. In R's `mgcv` this is written `s(weight, by = drive)`. In pyGAM, the `by` argument of `s()` *multiplies* the smooth by another column. Multiplying by a 0/1 indicator column switches the smooth on for one group only, so we fit one smooth per drive type.
 
 **Instructions**
-- Create one 0/1 indicator column per drive type with `pd.get_dummies()` (done for you).
-- Fit a model where `city_mpg` is a smooth function of `weight` with a **separate smooth for each drive type**, using `by=` with the indicator columns 1, 2 and 3.
-- Run the code to plot the predicted curve for each drive type.
+- Create `dummies`, one 0/1 indicator column (as floats) per drive type.
+- Fit `mod_by`, with a **separate smooth of `weight` for each drive type**.
+- Run the code to plot the predicted curve of each drive type.
 
-<codeblock id="03_04">
+<codeblock id="03_04" refs="get_dummies s gridsearch">
 
-- A smooth of column 0 that only applies to the cars where column 1 equals 1 is `s(0, by=1)`.
-- You need three of them: `s(0, by=1) + s(0, by=2) + s(0, by=3)`.
+Column 0 of `X` is weight; columns 1 to 3 are the indicators. `by=` takes a column number.
 
 </codeblock>
 
